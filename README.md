@@ -27,6 +27,12 @@ Además:
 - Botón **Instalar** con pasos para Android, iPhone y PC.
 - Correo semanal (lunes) y recordatorio (viernes) opcionales.
 
+## Página de entrada (GitHub Pages)
+
+`index.html` en la raíz es una portada con el ícono y un botón **Abrir el programa** que lleva a la aplicación web de Apps Script (el enlace `/exec`). Si se agrega a la pantalla del teléfono, abre el programa directamente. GitHub Pages no puede ejecutar Apps Script: el dashboard real sigue viviendo en Apps Script.
+
+Si cambia el enlace `/exec`, actualícelo en `index.html`.
+
 ## Archivos
 
 ```
