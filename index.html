@@ -2,51 +2,107 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Programa de discursos públicos</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Discursos</title>
 <meta name="theme-color" content="#1e1e20">
+<meta name="description" content="Programa de discursos públicos · Congregación El Río, Panajachel">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="assets/icon192.png">
-<link rel="apple-touch-icon" href="assets/icon192.png">
+<link rel="apple-touch-icon" href="assets/icon-maskable192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Discursos">
 <style>
 :root{color-scheme:dark;--bg:#000;--card:#1e1e20;--ink:#f5f5f7;--mute:#b4afbe;--lav:#b9a3f0;--onlav:#16102a;--line:#3a3740}
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);color:var(--ink);font:17px/1.5 Roboto,system-ui,sans-serif;padding:24px}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:17px/1.5 Roboto,system-ui,sans-serif}
+#landing{min-height:100%;display:flex;align-items:center;justify-content:center;padding:24px}
 main{width:100%;max-width:440px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:32px 24px;text-align:center}
-img{width:112px;height:112px;border-radius:26px}
+main img{width:112px;height:112px;border-radius:26px}
 h1{font-size:28px;line-height:1.15;margin:18px 0 6px}
-p{color:var(--mute);margin:0 0 24px}
-.btn{display:flex;align-items:center;justify-content:center;min-height:56px;border-radius:99px;background:var(--lav);color:var(--onlav);font-weight:700;font-size:19px;text-decoration:none}
+.sub{color:var(--mute);margin:0 0 24px}
+.btn{display:flex;width:100%;align-items:center;justify-content:center;gap:10px;min-height:60px;border:0;border-radius:99px;background:var(--lav);color:var(--onlav);font:inherit;font-weight:700;font-size:20px;cursor:pointer}
+.btn svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
-details{margin-top:24px;text-align:left;border-top:1px solid var(--line);padding-top:12px}
-summary{cursor:pointer;color:var(--lav);font-weight:600;min-height:44px;display:flex;align-items:center}
-ol{padding-left:22px;margin:8px 0 0;color:var(--ink)}li{margin-bottom:8px}
-small{display:block;margin-top:16px;color:var(--mute);font-size:14px}
+.btn:active{transform:scale(.98)}
+#msg{margin:16px 0 0;min-height:1.5em;color:var(--ink)}
+.steps{text-align:left;margin:20px 0 0;padding:16px;border-radius:14px;background:#2a2a2c}
+.steps b{color:var(--lav)}
+.steps ol{padding-left:22px;margin:8px 0 0}.steps li{margin-bottom:8px}
+small{display:block;margin-top:18px;color:var(--mute);font-size:14px}
+#app{position:fixed;inset:0;width:100%;height:100%;border:0;background:var(--bg)}
+#loading{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:var(--mute);pointer-events:none;transition:opacity .3s}
+#loading img{width:96px;height:96px;border-radius:22px}
 </style>
 </head>
 <body>
+<div id="landing" hidden>
 <main>
   <img src="assets/icon512.png" alt="">
   <h1>Programa de discursos públicos</h1>
-  <p>Congregación El Río, Panajachel</p>
-  <a class="btn" id="abrir" href="https://script.google.com/macros/s/AKfycbxsb8-k5Q4nojz289CIBePpBtLHYOy-mulM2bkWxWwsj3LxD4bdnyjuN2P6LbjI4I9PAw/exec">Abrir el programa</a>
-  <details>
-    <summary>Ponerlo en la pantalla del teléfono</summary>
-    <ol>
-      <li><b>Android (Chrome):</b> toque los tres puntos ⋮ arriba a la derecha y elija <b>Agregar a la pantalla principal</b> o <b>Instalar aplicación</b>.</li>
-      <li><b>iPhone (Safari):</b> toque el botón Compartir y elija <b>Agregar a pantalla de inicio</b>.</li>
-      <li>Desde ese ícono, el programa se abrirá directo.</li>
-    </ol>
-  </details>
-  <small>Si Google le pide iniciar sesión, use su cuenta de Gmail.</small>
+  <p class="sub">Congregación El Río, Panajachel</p>
+  <button type="button" class="btn" id="instalar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>Instalar app</button>
+  <p id="msg" role="status" aria-live="polite"></p>
+  <div class="steps" id="pasos" hidden></div>
+  <small>Queda un ícono en la pantalla de inicio y el programa se abre con un toque, como cualquier app.</small>
 </main>
+</div>
+<div id="loading" hidden><img src="assets/icon512.png" alt=""><span>Cargando el programa…</span></div>
+<iframe id="app" title="Programa de discursos públicos" hidden allow="clipboard-write; web-share"></iframe>
 <script>
 (function(){
-  var url=document.getElementById('abrir').href;
-  var app=/[?&]app=1/.test(location.search);
-  var standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
-  if(app||standalone){location.replace(url)}
+  var EXEC = 'https:' + '/' + '/script.google.com/macros/s/AKfycbxsb8-k5Q4nojz289CIBePpBtLHYOy-mulM2bkWxWwsj3LxD4bdnyjuN2P6LbjI4I9PAw/exec';
+  var $ = function(id){return document.getElementById(id)};
+  var ua = navigator.userAgent || '';
+  var ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var android = /Android/.test(ua);
+  var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true || /[?&]app=1/.test(location.search);
+
+  if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(function(){}); }
+
+  if (standalone) {
+    /* Abierta desde el ícono: muestra el programa dentro de la app */
+    $('loading').hidden = false; var f = $('app'); f.hidden = false;
+    f.addEventListener('load', function(){ $('loading').style.opacity = 0; setTimeout(function(){ $('loading').hidden = true }, 300) });
+    f.src = EXEC + '?pwa=1';
+    return;
+  }
+
+  $('landing').hidden = false;
+  var deferred = null;
+  window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); deferred = e; });
+  window.addEventListener('appinstalled', function(){
+    deferred = null;
+    $('msg').textContent = '¡Listo! Busque el ícono «Discursos» en su pantalla de inicio.';
+    $('pasos').hidden = true;
+  });
+
+  function pasos(){
+    var p = $('pasos');
+    if (ios) {
+      p.innerHTML = '<b>En iPhone (Safari):</b><ol><li>Toque el botón <b>Compartir</b> (el cuadro con la flecha hacia arriba), abajo en la pantalla.</li><li>Elija <b>Agregar a pantalla de inicio</b>.</li><li>Toque <b>Agregar</b>.</li></ol>';
+    } else if (android) {
+      p.innerHTML = '<b>En Android (Chrome):</b><ol><li>Toque los tres puntos <b>⋮</b> arriba a la derecha.</li><li>Elija <b>Instalar aplicación</b> o <b>Agregar a la pantalla principal</b>.</li><li>Toque <b>Instalar</b>.</li></ol>';
+    } else {
+      p.innerHTML = '<b>En la computadora (Chrome o Edge):</b><ol><li>Haga clic en el ícono de instalar que aparece a la derecha de la barra de direcciones.</li><li>Haga clic en <b>Instalar</b>.</li></ol>';
+    }
+    p.hidden = false;
+  }
+
+  $('instalar').addEventListener('click', function(){
+    if (deferred) {
+      deferred.prompt();
+      deferred.userChoice.then(function(r){
+        if (r && r.outcome === 'accepted') { $('msg').textContent = 'Instalando… el ícono aparecerá en su pantalla de inicio.'; }
+        else { $('msg').textContent = 'Puede volver a tocar «Instalar app» cuando quiera.'; }
+        deferred = null;
+      });
+    } else {
+      $('msg').textContent = ios ? 'En iPhone se instala así:' : 'Siga estos pasos:';
+      pasos();
+    }
+  });
 })();
 </script>
 </body>

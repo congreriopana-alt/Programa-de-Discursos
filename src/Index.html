@@ -322,6 +322,7 @@ footer .wrap{border-top-color:var(--line)}
 @media(prefers-reduced-motion:reduce){.tiles .ti,button,.btn{transition:none}}
 @media print{.appbar,.home{display:none!important}}
 
+.instbig{width:100%;justify-content:center;min-height:56px;font-size:18px;font-weight:700}
 </style>
 <script>window.__err=function(m){try{var s=document.getElementById('srcinfo');if(s){s.textContent='Error: '+m;s.style.color='#ffd2c2'}}catch(_){}};window.addEventListener('error',function(e){window.__err((e.message||'desconocido')+' (línea '+(e.lineno||'?')+')')});window.addEventListener('unhandledrejection',function(e){window.__err(String(e.reason&&e.reason.message||e.reason))});</script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -544,10 +545,13 @@ footer .wrap{border-top-color:var(--line)}
 
 <dialog id="inst" aria-labelledby="ititle"><div class="dlg">
   <div class="head" style="margin:0"><h3 id="ititle">Instalar en el teléfono</h3><button type="button" id="iclose">Cerrar</button></div>
-  <p class="note" style="margin:6px 0 12px">Queda un ícono en la pantalla de inicio y se abre con un toque, como cualquier app.</p>
+  <p class="note" style="margin:6px 0 12px">Queda un ícono «Discursos» en la pantalla de inicio y se abre con un toque, como cualquier app.</p>
+  <a class="btn pri instbig" id="iapp" href="#" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg>Instalar app</a>
+  <p class="note" style="margin:10px 0 14px">Se abre una página con el botón <b>Instalar app</b>. Tóquelo y acepte.</p>
+  <details class="gpanel"><summary>Instalar a mano (si el botón no aparece)</summary>
   <div class="seg" role="tablist" aria-label="Tipo de teléfono" id="itabs"><button type="button" data-os="android" aria-pressed="false">Android</button><button type="button" data-os="ios" aria-pressed="false">iPhone</button><button type="button" data-os="pc" aria-pressed="false">Computadora</button></div>
-  <ol class="isteps" id="isteps"></ol>
-  <div class="ilink"><span class="note">Enlace del dashboard:</span><code id="iurl"></code><button type="button" class="sm" id="icopy">Copiar enlace</button></div>
+  <ol class="isteps" id="isteps"></ol></details>
+  <div class="ilink"><span class="note">Enlace para instalar:</span><code id="iurl"></code><button type="button" class="sm" id="icopy">Copiar enlace</button></div>
   <p class="note" id="imsg" style="margin:6px 0 0"></p>
 </div></dialog>
 
@@ -1187,13 +1191,13 @@ const STEPS={
  pc:[`Abra este enlace en <b>Chrome</b>.`,`Toque los tres puntos <span class="kbd">${ic('dots')}</span> arriba a la derecha.`,`Elija <b>Transmitir, guardar y compartir</b> → <b>Crear acceso directo…</b>`,`Marque <b>Abrir como ventana</b> y toque <b>Crear</b>.`]};
 function detectOS(){const u=navigator.userAgent||'';if(/iPhone|iPad|iPod/i.test(u)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))return 'ios';if(/Android/i.test(u))return 'android';return 'pc'}
 function showOS(os){$('isteps').innerHTML=STEPS[os].map(s=>`<li><div>${s}</div></li>`).join('');[...$('itabs').querySelectorAll('button')].forEach(b=>b.setAttribute('aria-pressed',b.dataset.os===os))}
-let APPURL='';
-function openInst(){showOS(detectOS());$('iurl').textContent=APPURL||'(se muestra en la versión de Google)';$('imsg').textContent='';closeD('more');openD('inst')}
+let APPURL='';const INSTALL_URL='https:'+'/'+'/congreriopana-alt.github.io/Programa-de-Discursos/';
+function openInst(){showOS(detectOS());$('iurl').textContent=INSTALL_URL;$('iapp').href=INSTALL_URL;$('imsg').textContent='';closeD('more');openD('inst')}
 $('binst').addEventListener('click',openInst);$('binst2').addEventListener('click',openInst);
 $('itabs').addEventListener('click',e=>{const b=e.target.closest('[data-os]');if(b)showOS(b.dataset.os)});
 $('iclose').addEventListener('click',()=>closeD('inst'));
-$('icopy').addEventListener('click',()=>copy(APPURL,$('imsg')));
-if(GAS){try{google.script.run.withSuccessHandler(u=>{APPURL=u||''}).getUrl()}catch(_){}}
+$('icopy').addEventListener('click',()=>copy(INSTALL_URL,$('imsg')));
+if(GAS){try{google.script.run.withSuccessHandler(u=>{APPURL=u||''}).getUrl()}catch(_){}try{google.script.url.getLocation(l=>{if(l&&l.parameter&&l.parameter.pwa){['binst','binst2'].forEach(id=>{const b=$(id);if(b)b.hidden=true})}})}catch(_){}}
 try{if(window.matchMedia&&matchMedia('(display-mode: standalone)').matches){$('binst').hidden=true}}catch(_){}
 /* actualización automática cada 10 minutos */
 if(GAS)setInterval(()=>{if(document.visibilityState==='visible'&&!document.querySelector('dialog[open]'))boot()},600000);

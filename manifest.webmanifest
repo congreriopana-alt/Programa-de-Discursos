@@ -1,14 +1,19 @@
 {
+  "id": "./",
   "name": "Programa de discursos públicos",
   "short_name": "Discursos",
-  "start_url": "./?app=1",
+  "description": "Programa de discursos públicos · Congregación El Río, Panajachel",
+  "lang": "es",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#000000",
   "theme_color": "#1e1e20",
   "icons": [
-    { "src": "assets/icon192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "assets/icon512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "assets/icon512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "assets/icon192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-maskable192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "assets/icon-maskable512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }
