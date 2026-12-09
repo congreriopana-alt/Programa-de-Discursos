@@ -324,6 +324,7 @@ footer .wrap{border-top-color:var(--line)}
 
 .instbig{width:100%;justify-content:center;min-height:56px;font-size:18px;font-weight:700}
 </style>
+<script>window.__PRE='<?!= PRE ?>';</script>
 <script>window.__err=function(m){try{var s=document.getElementById('srcinfo');if(s){s.textContent='Error: '+m;s.style.color='#ffd2c2'}}catch(_){}};window.addEventListener('error',function(e){window.__err((e.message||'desconocido')+' (línea '+(e.lineno||'?')+')')});window.addEventListener('unhandledrejection',function(e){window.__err(String(e.reason&&e.reason.message||e.reason))});</script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -590,7 +591,7 @@ let M=null,P=[],calM=new Date(TODAY.getFullYear(),TODAY.getMonth(),1),view='list
 
 /* ---------- DATOS ---------- */
 function model(raw){
-  const cfg={};(raw.Config||[]).forEach(r=>cfg[r['Clave']]=r['Valor']);
+  const cfg={};(raw.Config||[]).forEach(r=>cfg[r['Clave']]=r['Valor']);if(cfg['Congregación'])cfg['Congregación']=String(cfg['Congregación']).replace(/\s*#\s*\d+/g,'').trim();
   const P=(raw.Programa||[]).map(r=>{const d=pd(r['Fecha']);if(!d)return null;
     const t=['Local','Saliente','Evento'].find(x=>norm(x)===norm(r['Tipo']))||'Local';
     const o=String(r['Orador']||'').trim(),tema=String(r['Tema']||'').trim(),conf=yes(r['Confirmado por orador']);
@@ -609,20 +610,38 @@ function model(raw){
   const G=(raw.Grupos||[]).filter(r=>r['Grupo']).map(r=>({n:r['Núm.'],g:r['Grupo'],sup:r['Superintendente']||'',aux:[r['Auxiliar 1'],r['Auxiliar 2']].filter(Boolean)}));
   return{cfg,P,SP,BQ,T,H,X,CG,A,G,gen:raw._generado,raw};
 }
-function fetchData(){
-  if(GAS)return new Promise((res,rej)=>google.script.run.withSuccessHandler(s=>res(JSON.parse(s))).withFailureHandler(rej).getData());
+const ZOK=typeof DecompressionStream!=='undefined';
+async function unz(b64){const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+  const st=new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'));return JSON.parse(await new Response(st).text())}
+function lsGet(){try{return localStorage.getItem('pd-data')||''}catch(_){return ''}}
+function lsSet(z){try{localStorage.setItem('pd-data',z)}catch(_){}}
+function fetchData(force){
+  if(GAS&&ZOK)return new Promise((res,rej)=>google.script.run.withSuccessHandler(z=>{lsSet(z);unz(z).then(res,rej)}).withFailureHandler(rej).getDataZ(!!force));
+  if(GAS)return new Promise((res,rej)=>google.script.run.withSuccessHandler(s=>res(JSON.parse(s))).withFailureHandler(rej).getData(!!force));
   if(!EMBED)return Promise.reject(new Error('este archivo solo funciona dentro de Google Apps Script. Abra el enlace que termina en /exec.'));
   return Promise.resolve(EMBED);
 }
-async function boot(){
-  $('srcinfo').textContent='Cargando datos…';$('main').setAttribute('aria-busy','true');
-  if(!M){$('next').innerHTML='<div class="sk" style="height:18px;width:60%"></div><div class="sk" style="height:34px;width:80%;margin:12px 0"></div><div class="sk" style="height:18px"></div>';
+let FIRST=true;
+function skel(){$('next').innerHTML='<div class="sk" style="height:18px;width:60%"></div><div class="sk" style="height:34px;width:80%;margin:12px 0"></div><div class="sk" style="height:18px"></div>';
     $('agenda').innerHTML=Array(4).fill('<li><div class="sk" style="height:40px"></div><div class="sk" style="height:40px"></div></li>').join('');
     $('kpis').innerHTML=Array(8).fill('<div class="kpi sk" style="height:96px"></div>').join('');$('alerts').innerHTML='<li class="info sk" style="height:120px;border:0"></li>'}
-  try{const raw=await fetchData();M=model(raw);P=M.P;
-    $('srcinfo').textContent=GAS?'En vivo desde Google Sheets · '+new Date().toLocaleTimeString('es-GT',{hour:'2-digit',minute:'2-digit'}):'Copia fija de los datos del '+fd(pd(M.gen))+'. La versión en vivo es la de Google Sheets.';
-    $('reload').hidden=!GAS;init();all();$('main').removeAttribute('aria-busy');
-  }catch(e){$('srcinfo').textContent='No se pudieron leer los datos: '+(e&&e.message||e)}
+function paint(raw,label){M=model(raw);P=M.P;init();all();$('main').removeAttribute('aria-busy');$('reload').hidden=!GAS;$('srcinfo').textContent=label}
+const hhmm=()=>new Date().toLocaleTimeString('es-GT',{hour:'2-digit',minute:'2-digit'});
+async function boot(force){
+  const first=FIRST;FIRST=false;
+  if(first&&GAS&&ZOK){
+    /* 1) datos que ya vienen dentro de la página: se muestra al instante, sin esperar al servidor */
+    const pre=String(window.__PRE||'');
+    if(pre.length>20){try{lsSet(pre);paint(await unz(pre),'Al día · '+hhmm());return}catch(_){}}
+    /* 2) copia guardada en este teléfono: se muestra al instante y se actualiza por detrás */
+    const ls=lsGet();
+    if(ls){try{paint(await unz(ls),'Actualizando…')}catch(_){}}
+  }
+  if(!M){$('main').setAttribute('aria-busy','true');skel()}
+  if(!M||force)$('srcinfo').textContent=force?'Leyendo la hoja de nuevo…':'Cargando datos…';
+  try{const raw=await fetchData(force);
+    paint(raw,GAS?'Al día · '+hhmm():'Copia fija de los datos del '+fd(pd(raw._generado))+'. La versión en vivo es la de Google Sheets.');
+  }catch(e){if(M)toast('Sin conexión: se muestran los últimos datos guardados');else $('srcinfo').textContent='No se pudieron leer los datos: '+(e&&e.message||e)}
 }
 
 /* ---------- AYUDAS ---------- */
@@ -681,7 +700,7 @@ async function copy(text,el){try{await navigator.clipboard.writeText(text);el.te
 function hero(){
   const C=M.cfg;$('eyebrow').textContent=['Discursos públicos',C['Congregación']].filter(Boolean).join(' · ');
   const sheet=String(C['Hoja']||'');['bedit','bedit2','bedit3'].forEach(id=>{const a=$(id);if(sheet){a.href=sheet;a.hidden=false}else a.hidden=true});
-  $('info').textContent=[C['Dirección'],C['Reuniones']&&'Reuniones: '+C['Reuniones']].filter(Boolean).join(' · ');
+  $('info').textContent='';
   $('today').textContent='Hoy: '+fmt(TODAY,{weekday:'long',day:'numeric',month:'long'});
   const nx=P.find(r=>r.t==='Local'&&r.d>=TODAY);
   $('next').innerHTML=nx?`<div class="lab"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span>Próximo discurso en casa · ${esc(fl(nx.d))}${hora(nx)?' · '+esc(hora(nx)):''} (${days(TODAY,nx.d)===0?'hoy':'en '+days(TODAY,nx.d)+' días'})</span></div><div class="big">${esc(nx.o||'Orador por asignar')}</div><div class="t">${detail(nx)}${nx.orig?' — de '+esc(nx.orig):''}${nx.notas?' · '+esc(nx.notas):''}</div><div>${st(nx.e)}${nx.anf?`<span class="tag t-Local">Anfitrión: ${esc(nx.anf)}</span>`:''}</div>${nx.o?`<button type="button" data-msg="${P.indexOf(nx)}">Enviar recordatorio</button>`:''}`:'<div class="lab">No hay discursos en casa programados.</div>';
@@ -858,7 +877,7 @@ function printSheet(){
   const k=$('pm').value;if(!k){$('sheet').innerHTML='';return}const [y,m]=k.split('-').map(Number);
   const R=P.filter(r=>r.d.getFullYear()===y&&r.d.getMonth()===m),C=M.cfg;
   const L=R.filter(r=>r.t!=='Saliente'),S=R.filter(r=>r.t==='Saliente');
-  $('sheet').innerHTML=`<p style="margin:0;font-size:14px;color:#555">${esc(C['Congregación']||'')}</p><h2>Discursos públicos · ${esc(MES[m])} ${y}</h2><p style="margin:4px 0 0;font-size:14px;color:#555">${esc(C['Dirección']||'')}${C['Reuniones']?' · '+esc(C['Reuniones']):''}</p>
+  $('sheet').innerHTML=`<p style="margin:0;font-size:14px;color:#555">${esc(C['Congregación']||'')}</p><h2>Discursos públicos · ${esc(MES[m])} ${y}</h2>
    <h3>En nuestra congregación</h3><table><thead><tr><th>Fecha</th><th>Orador</th><th>Congregación</th><th class="num">Núm.</th><th>Tema</th></tr></thead><tbody>${L.map(r=>`<tr><td class="date">${esc(fmt(r.d,{weekday:'short',day:'numeric',month:'short'}))}${hora(r)?' · '+esc(hora(r)):''}</td><td>${esc(r.t==='Evento'?'':r.o||'Por asignar')}</td><td>${esc(r.t==='Evento'?'':r.orig)}</td><td class="num">${esc(r.n??'')}</td><td>${esc(r.tema||(r.t==='Evento'?'':'Por asignar'))}</td></tr>`).join('')||'<tr><td colspan="5">—</td></tr>'}</tbody></table>
    <h3>Nuestros oradores visitan</h3><table><thead><tr><th>Fecha</th><th>Orador</th><th>Congregación</th><th class="num">Núm.</th><th>Tema</th></tr></thead><tbody>${S.map(r=>`<tr><td class="date">${esc(fmt(r.d,{weekday:'short',day:'numeric',month:'short'}))}${r.h&&r.h!=='Por confirmar'?' · '+esc(r.h):''}</td><td>${esc(r.o)}</td><td>${esc(r.lugar)}</td><td class="num">${esc(r.n??'')}</td><td>${esc(r.tema)}</td></tr>`).join('')||'<tr><td colspan="5">—</td></tr>'}</tbody></table>`;
 }
@@ -939,7 +958,7 @@ $('os').addEventListener('change',oradores);
 $('need').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;const k=b.dataset.k;need.has(k)?need.delete(k):need.add(k);b.setAttribute('aria-pressed',need.has(k));anfitriones()});
 $('pm').addEventListener('change',printSheet);
 /* logo para las imágenes */
-let LOGOIMG=null;function logoImg(){if(LOGOIMG)return Promise.resolve(LOGOIMG);const el=document.querySelector('.brand .logo');if(!el)return Promise.resolve(null);
+let LOGOIMG=null;function logoImg(){return Promise.resolve(null);if(LOGOIMG)return Promise.resolve(LOGOIMG);const el=document.querySelector('.brand .logo');if(!el)return Promise.resolve(null);
   const src=el.outerHTML.replace('<svg ','<svg xmlns="http:'+'/'+'/www.w3.org/2000/svg" width="512" height="512" ');
   return new Promise(res=>{const im=new Image();im.onload=()=>{LOGOIMG=im;res(im)};im.onerror=()=>res(null);im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(src)})}
 /* imagen del programa del mes */
@@ -971,8 +990,7 @@ async function makeImage(){
           if(r.where){ctx.fillStyle='#6b4fbb';ctx.font='600 26px '+F;ctx.fillText(r.where,x2,yy+80+sl.length*38)}}
         yy+=h+14;if(draw)cuts.push(yy-7)}
       yy+=36}
-    if(draw){ctx.fillStyle='#5b6d75';ctx.font='400 26px '+F;const foot=[C['Dirección'],C['Reuniones']&&'Reuniones: '+C['Reuniones']].filter(Boolean).join(' · ');wrapText(ctx,foot,W-2*PAD).forEach((l,i)=>ctx.fillText(l,PAD,yy+i*34))}
-    return yy+80};
+    return yy+30};
   cv.width=W;cv.height=10;const H=layout(false);cv.width=W;cv.height=H;ctx.fillStyle='#ffffff';ctx.fillRect(0,0,W,H);layout(true);
   return{cv,cuts,name:'Discursos '+MES[m]+' '+y+'.png'};
 }
@@ -1133,8 +1151,7 @@ async function genImage(){
         ctx.fillStyle='#10232c';ctx.font='700 32px '+F;tl.forEach((t,i)=>ctx.fillText(t,PAD,yy+96+i*42));
         lines.forEach(([a,b],i)=>{const by=yy+96+tl.length*42+i*44;ctx.fillStyle='#5b6d75';ctx.font='600 28px '+F;ctx.fillText(a,PAD,by);ctx.fillStyle='#10232c';ctx.font='400 28px '+F;ctx.fillText(b,PAD+220,by)})}
       yy+=h+20;if(draw)cuts.push(yy-10)}
-    if(draw){ctx.fillStyle='#5b6d75';ctx.font='400 26px '+F;ctx.fillText([C['Dirección'],C['Reuniones']&&'Reuniones: '+C['Reuniones']].filter(Boolean).join(' · '),PAD,yy+30)}
-    return yy+80};
+    return yy+30};
   cv.width=W;cv.height=10;const H=lay(false);cv.height=H;ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);lay(true);return{cv,cuts,name:'Programa discursos '+MES[m]+' '+y+'.png'}}
 /*GENX*/
 /* quién participa */
@@ -1181,7 +1198,7 @@ $('gsave').addEventListener('click',()=>{if(!GAS)return;const data=GEN.rows.filt
   google.script.run.withSuccessHandler(()=>{toast('Programa guardado ✓');b.disabled=false;GEN.dirty=false;boot()}).withFailureHandler(e=>{toast('Error: '+(e&&e.message||e));b.disabled=false}).guardarAsignaciones(JSON.stringify(data))});
 
 
-$('reload').addEventListener('click',()=>{boot();toast('Actualizando…')});
+$('reload').addEventListener('click',()=>{boot(true);toast('Leyendo la hoja de nuevo…')});
 function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('pd-theme',t)}catch(_){}const b=$('btheme');const l=t==='dark'?'Cambiar a modo claro':'Cambiar a modo oscuro';b.setAttribute('aria-label',l);b.title=l;b.querySelector('use').setAttribute('href',t==='dark'?'#i-sun':'#i-moon')}
 setTheme(document.documentElement.dataset.theme==='light'?'light':'dark');$('btheme').addEventListener('click',()=>{setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');toast(document.documentElement.dataset.theme==='dark'?'Modo oscuro':'Modo claro')});
 /* instalar */
@@ -1202,10 +1219,16 @@ try{if(window.matchMedia&&matchMedia('(display-mode: standalone)').matches){$('b
 /* actualización automática cada 10 minutos */
 if(GAS)setInterval(()=>{if(document.visibilityState==='visible'&&!document.querySelector('dialog[open]'))boot()},600000);
 function save(r,campo,valor,btn){if(!GAS||!r)return;const iso=r.d.getFullYear()+'-'+String(r.d.getMonth()+1).padStart(2,'0')+'-'+String(r.d.getDate()).padStart(2,'0');
-  if(btn){btn.disabled=true;btn.textContent='Guardando…'}toast('Guardando…');
   const lab={confirmado:'Marcado como confirmado',recordatorio:'Recordatorio anotado',anfitrion:'Anfitrión asignado'}[campo]||'Guardado';
-  google.script.run.withSuccessHandler(ok=>{toast(ok?lab+' ✓':'No se pudo guardar');$('dmsg').textContent=ok?'Guardado.':'';if(ok)boot();else if(btn)btn.disabled=false})
-    .withFailureHandler(e=>{toast('Error: '+(e&&e.message||e));if(btn)btn.disabled=false}).marcar(iso,r.o,campo,valor||'')}
+  const hoy=TODAY.getFullYear()+'-'+String(TODAY.getMonth()+1).padStart(2,'0')+'-'+String(TODAY.getDate()).padStart(2,'0');
+  const row=(M.raw.Programa||[]).find(x=>String(x['Fecha'])===iso&&norm(x['Orador'])===norm(r.o));
+  if(row){if(campo==='confirmado'){row['Confirmado por orador']='Sí';row['Fecha confirmación']=hoy}
+    else if(campo==='recordatorio')row['Recordatorio enviado']=hoy;else if(campo==='anfitrion')row['Anfitrión']=valor||'';
+    const keep=DR&&{d:+DR.d,o:DR.o};M=model(M.raw);P=M.P;all();
+    if(keep){DR=P.find(x=>+x.d===keep.d&&x.o===keep.o)||DR}}
+  toast(lab+' ✓');$('dmsg').textContent='Guardado.';if(btn)btn.disabled=true;
+  google.script.run.withSuccessHandler(ok=>{if(!ok){toast('No se pudo guardar');boot(true)}})
+    .withFailureHandler(e=>{toast('No se guardó: '+(e&&e.message||e));boot(true)}).marcar(iso,r.o,campo,valor||'')}
 function mark(campo,valor){save(DR,campo,valor)}
 $('mrec').addEventListener('click',()=>mark('recordatorio'));$('manf').addEventListener('change',e=>mark('anfitrion',e.target.value));$('mconf').addEventListener('click',()=>mark('confirmado'));
 route();boot();

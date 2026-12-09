@@ -62,6 +62,16 @@ assets/
    - Quién tiene acceso: *Cualquier usuario con cuenta de Google*
 6. Copie el enlace que termina en `/exec`.
 
+### Carga rápida (recomendado)
+
+En el editor, ejecute una vez `activarCacheRapida`. Desde entonces:
+- La hoja se lee una sola vez y se guarda comprimida en la caché de Apps Script (hasta 6 horas).
+- Cuando el encargado cambia algo en la hoja, la caché se borra sola y la siguiente visita lee la hoja de nuevo.
+- Cada hora se vuelve a preparar la caché para que nadie tenga que esperar.
+- El botón **Actualizar** del dashboard siempre lee la hoja de nuevo.
+
+Para quitarlo: `desactivarCacheRapida`.
+
 ### Correos automáticos (opcional)
 
 En el editor, ejecute una vez:

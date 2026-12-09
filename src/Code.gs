@@ -17,7 +17,12 @@ const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto'
 const ICONO_ID = '1s9jIfVkqcliDM1ZB98bp98mvWsmmbkLO';
 
 function doGet() {
-  const out = HtmlService.createHtmlOutputFromFile('Index')
+  /* Los datos van dentro de la página (comprimidos) si ya están en caché:
+     así la pantalla aparece completa sin esperar una segunda llamada al servidor. */
+  const t = HtmlService.createTemplateFromFile('Index');
+  t.PRE = '';
+  try { const hoja = cacheLeer_(); if (hoja) t.PRE = comprimir_(JSON.stringify(armar_(hoja))); } catch (e) {}
+  const out = t.evaluate()
     .setTitle('Programa de discursos')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
@@ -25,6 +30,85 @@ function doGet() {
     try { out.setFaviconUrl('https://drive.google.com/uc?export=view&id=' + ICONO_ID + '&.png'); } catch (e) {}
   }
   return out;
+}
+
+/* ------------------------------------------------------------ velocidad: caché y compresión */
+/*
+ * Leer las 10 pestañas de la hoja tarda varios segundos. Por eso se lee UNA vez,
+ * se guarda comprimida en la caché de Apps Script (hasta 6 horas) y se reutiliza.
+ * Cuando el encargado cambia algo en la hoja, la caché se borra sola
+ * (ejecute una vez «activarCacheRapida» para que eso funcione).
+ * El botón «Actualizar» del dashboard siempre vuelve a leer la hoja.
+ */
+const CACHE_KEY = 'hoja_v2';
+const CACHE_SEG = 21600;          // 6 horas (máximo que permite Google)
+const CACHE_TROZO = 90000;        // Google acepta hasta 100 KB por valor
+
+function comprimir_(texto) {
+  return Utilities.base64Encode(Utilities.gzip(Utilities.newBlob(texto, 'application/json')).getBytes());
+}
+function descomprimir_(b64) {
+  return Utilities.ungzip(Utilities.newBlob(Utilities.base64Decode(b64), 'application/x-gzip')).getDataAsString('UTF-8');
+}
+function cacheLeer_() {
+  const c = CacheService.getScriptCache();
+  const n = parseInt(c.get(CACHE_KEY + '_n') || '0', 10);
+  if (!n) return null;
+  const keys = []; for (let i = 0; i < n; i++) keys.push(CACHE_KEY + '_' + i);
+  const got = c.getAll(keys);
+  let b64 = '';
+  for (let i = 0; i < n; i++) { const v = got[keys[i]]; if (v == null) return null; b64 += v; }
+  try { return JSON.parse(descomprimir_(b64)); } catch (e) { return null; }
+}
+function cacheGuardar_(hoja) {
+  const b64 = comprimir_(JSON.stringify(hoja)), put = {};
+  let n = 0; for (let i = 0; i < b64.length; i += CACHE_TROZO) put[CACHE_KEY + '_' + (n++)] = b64.slice(i, i + CACHE_TROZO);
+  put[CACHE_KEY + '_n'] = String(n);
+  try { CacheService.getScriptCache().putAll(put, CACHE_SEG); } catch (e) {}
+}
+/** Datos de la hoja: de la caché si están; si no (o si se pide), se lee la hoja una vez. */
+function hoja_(forzar) {
+  let hoja = forzar ? null : cacheLeer_();
+  if (!hoja) { hoja = leerHoja_(); cacheGuardar_(hoja); }
+  return hoja;
+}
+/** Agrega lo que se guarda aparte del dashboard (seguimiento, asignaciones, ausencias, roles) en UNA sola lectura. */
+function armar_(hoja) {
+  const all = PropertiesService.getScriptProperties().getProperties();
+  const js = function (k, def) { try { const v = JSON.parse(all[k] || 'null'); return v == null ? def : v; } catch (e) { return def; } };
+  const seg = js('seguimiento', {});
+  hoja['Programa'].forEach(function (p) {
+    const s = seg[p['Fecha'] + '|' + norm_(p['Orador'])] || {};
+    p['Confirmado por orador'] = s.conf ? 'Sí' : ''; p['Fecha confirmación'] = s.fconf || '';
+    p['Anfitrión'] = s.anf || ''; p['Recordatorio enviado'] = s.rec || '';
+  });
+  hoja['Asignaciones'] = asignaciones_(all);
+  hoja['Ausencias'] = js('ausencias', []);
+  hoja['Roles'] = js('roles', null);
+  return hoja;
+}
+/** Para el dashboard: todos los datos, comprimidos (gzip + base64). */
+function getDataZ(forzar) { return comprimir_(JSON.stringify(armar_(hoja_(forzar)))); }
+/** Igual, sin comprimir (teléfonos viejos y correos). */
+function getData(forzar) { return JSON.stringify(armar_(hoja_(forzar))); }
+
+/** Borra la caché: la próxima visita vuelve a leer la hoja. */
+function limpiarCache() { CacheService.getScriptCache().remove(CACHE_KEY + '_n'); }
+/** Se ejecuta solo cuando cambia la hoja (lo instala «activarCacheRapida»). */
+function alCambiarHoja(e) { limpiarCache(); }
+/** Se ejecuta cada hora: deja la caché lista para que nadie espere. */
+function precalentarCache() { if (!cacheLeer_()) cacheGuardar_(leerHoja_()); }
+/** EJECUTE UNA VEZ desde el editor: activa el borrado automático de la caché y el precalentado. */
+function activarCacheRapida() {
+  desactivarCacheRapida();
+  ScriptApp.newTrigger('alCambiarHoja').forSpreadsheet(SHEET_ID).onChange().create();
+  ScriptApp.newTrigger('precalentarCache').timeBased().everyHours(1).create();
+  precalentarCache();
+}
+function desactivarCacheRapida() {
+  ScriptApp.getProjectTriggers().forEach(function (t) {
+    if (['alCambiarHoja', 'precalentarCache'].indexOf(t.getHandlerFunction()) >= 0) ScriptApp.deleteTrigger(t);
+  });
 }
 
 /* ------------------------------------------------------------ utilidades */
@@ -65,7 +149,7 @@ function strikeSet_(sh, nRows, nCols) {
 const EVENT_ = /(asamblea|superintendente|discurso especial|cena del se[ñn]or|conmemoraci)/i;
 
 /* ------------------------------------------------------------ lectura */
-function getData() {
+function leerHoja_() {
   const ss = SpreadsheetApp.openById(SHEET_ID);
   const tz = ss.getSpreadsheetTimeZone();
   const out = { _generado: iso_(new Date(), tz) };
@@ -154,7 +238,7 @@ function getData() {
   out['Historial'] = hist;
 
   /* --- Programa: todas las hojas «Discursos …» y «Programa …» */
-  const seg = seguimiento_();
+  const seg = {};  /* el seguimiento se agrega después, en armar_ */
   const ourNames = {}; order.forEach(function (n) { ourNames[norm_(n)] = true; });
   let prog = [];
   sheets_(ss, /^(discursos|programa)/i).forEach(function (sh) {
@@ -264,13 +348,10 @@ function getData() {
     if (r[1]) G.push({ 'Núm.': r[0], 'Grupo': clean_(r[1]), 'Superintendente': person_(r[2]), 'Auxiliar 1': person_(r[3]), 'Auxiliar 2': person_(r[4]) });
   });
   out['Grupos'] = G;
-  out['Asignaciones'] = asignaciones_();
-  out['Ausencias'] = leerProp_('ausencias', []);
-  out['Roles'] = leerProp_('roles', null);
 
   /* --- Datos de la congregación */
   out['Config'] = [
-    { 'Clave': 'Congregación', 'Valor': info.cong || 'Congregación ' + HOME },
+    { 'Clave': 'Congregación', 'Valor': String(info.cong || 'Congregación ' + HOME).replace(/\s*#\s*\d+/g, '').trim() },
     { 'Clave': 'Dirección', 'Valor': info.dir || '' },
     { 'Clave': 'Reuniones', 'Valor': info.reun || '' },
     { 'Clave': 'Hora del discurso en casa', 'Valor': (function () { const m = (info.reun || '').match(/s[aá]bado\s*(\d{1,2})/i); return m ? m[1] + ':00' : ''; })() },
@@ -279,7 +360,7 @@ function getData() {
     { 'Clave': 'Código de país WhatsApp', 'Valor': '502' },
     { 'Clave': 'Hoja', 'Valor': ss.getUrl() }
   ];
-  return JSON.stringify(out);
+  return out;
 }
 
 
@@ -336,10 +417,10 @@ const ASIG_INICIAL = [
   ['2026-12-26', 'Mateo Queché', 'Marcos Chuc', 3]
 ];
 
-function asignaciones_() {
+function asignaciones_(all) {
   const map = {};
   ASIG_INICIAL.forEach(function (a) { map[a[0]] = { 'Fecha': a[0], 'Presidente': a[1], 'Lector': a[2], 'Hospitalidad': a[3] || '' }; });
-  const all = PropertiesService.getScriptProperties().getProperties();
+  all = all || PropertiesService.getScriptProperties().getProperties();
   Object.keys(all).filter(function (k) { return k.indexOf('asignaciones') === 0; }).forEach(function (key) {
     let g = {};
     try { g = JSON.parse(all[key] || '{}'); } catch (e) {}
