@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Programa de discursos</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('pd-theme')||'dark'}catch(_){document.documentElement.dataset.theme='dark'}</script>
 <style>
 /* VOICE: calmo y ordenado, como el tablero de anuncios del Salón del Reino.
    IDEA: la hoja impresa del programa, con fechas grandes colgando a la izquierda.
@@ -13,13 +14,15 @@
    COLOUR and TYPE: azul lago de Atitlán #0b4f6c, cielo pálido, acento coral; Archivo 800 + Archivo.
    LAYOUT: banda azul, pestañas pegadas arriba, una vista por pestaña con tarjetas, tablas y calendario. */
 :root{color-scheme:light dark;
---bg:light-dark(#ffffff,#0a1a22);--ink:light-dark(#10232c,#e8f1f5);--mute:light-dark(#46565e,#aac0c9);
---lake:light-dark(#0b4f6c,#0d3b50);--lakeink:light-dark(#0b4f6c,#7cc6e2);--sky:light-dark(#dcedf4,#12303e);--line:light-dark(#d9e3e8,#21414f);
---coral:light-dark(#c8401f,#ff7a59);--teal:light-dark(#0f7c8c,#4cc3d3);--ev:light-dark(#8a97a0,#7f8e97);
---pend:light-dark(#fde5dd,#3a2119);--warn:light-dark(#fff4cc,#3a3214);--card:light-dark(#f4f8fa,#0f2530)}
+--bg:light-dark(#f3f1f7,#000000);--surface:light-dark(#ffffff,#1e1e20);--card:light-dark(#ffffff,#2a2a2c);
+--ink:light-dark(#1b1726,#f5f5f7);--mute:light-dark(#5a546a,#b4afbe);
+--lake:light-dark(#5b3fa8,#b9a3f0);--onp:light-dark(#ffffff,#16102a);--lakeink:light-dark(#5b3fa8,#c3b0f7);
+--sky:light-dark(#ebe6f6,#1f1b29);--line:light-dark(#e1dbee,#3a3740);
+--coral:light-dark(#c13f1e,#ff8a6b);--teal:light-dark(#0f7380,#6fd0dc);--ev:light-dark(#8a8796,#7d7a86);
+--pend:light-dark(#fde5dd,#3a211a);--warn:light-dark(#fff4cc,#3a3214)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Roboto,system-ui,sans-serif;overflow-x:clip}
 .band{padding:clamp(24px,4vw,52px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
 h1,h2,h3{font-weight:800;line-height:1.08;text-wrap:balance;margin:0}
 h1{font-size:clamp(32px,5vw,48px)}h2{font-size:26px;margin-bottom:14px}h3{font-size:18px}
@@ -182,7 +185,7 @@ button.pri2{background:var(--lake);color:#fff;border-color:var(--lake)}
 .sharebar button.wa{background:#1f8f4e;border-color:#1f8f4e;color:#fff}
 .gpanel{border:1px solid var(--line);border-radius:12px;padding:4px 14px 12px;margin-bottom:12px}
 .gpanel summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;gap:8px}
-.gpanel td{padding:6px;vertical-align:middle}.gpanel input[type=checkbox]{width:22px;height:22px;accent-color:#0b4f6c}
+.gpanel td{padding:6px;vertical-align:middle}.gpanel input[type=checkbox]{width:22px;height:22px;accent-color:var(--lake)}
 .alist{list-style:none;margin:10px 0 0;padding:0}.alist li{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
 #avis .dlg{max-height:85vh;overflow:auto}
 .avday{border-top:1px solid var(--line);padding:10px 0}.avday h4{margin:0 0 6px;font-size:16px}
@@ -191,6 +194,134 @@ button.pri2{background:var(--lake);color:#fff;border-color:var(--lake)}
 .brand{display:flex;align-items:center;gap:18px}.brand .logo{width:clamp(56px,7vw,84px);height:auto;flex:none;border-radius:22%;box-shadow:0 6px 18px #0004;outline:2px solid #ffffff2e}
 .brand .eyebrow{margin-bottom:4px}.brand h1{font-size:clamp(26px,3.2vw,38px)}
 @media(max-width:700px){.brand{gap:12px}.brand .logo{width:52px}}
+/* ===== Estilo app: oscuro con acento lavanda ===== */
+body{background:var(--bg);font-size:16px;letter-spacing:.005em}
+h1,h2,h3{font-weight:700;letter-spacing:-.005em}
+h2{font-size:24px}
+.view.band{padding-top:20px}
+
+/* barra superior */
+.appbar{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.abar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:72px;padding:8px max(5vw,16px);max-width:none}
+.brand{display:flex;align-items:center;gap:14px;min-width:0}
+.brand .logo{width:44px;height:44px;flex:none;border-radius:12px;box-shadow:none;outline:0}
+.abt{min-width:0}
+.appbar h1{font-size:clamp(24px,3vw,30px);font-weight:700;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.appbar .eyebrow{margin:2px 0 0;font-size:13px;font-weight:500;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.abicons{display:flex;align-items:center;gap:4px;flex:none}
+.ib{display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;min-height:48px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--lakeink);cursor:pointer;text-decoration:none}
+.ib .ic{width:26px;height:26px;stroke-width:1.7}
+.ib:hover{background:color-mix(in srgb,var(--lake) 14%,transparent)}
+.ib:active{background:color-mix(in srgb,var(--lake) 24%,transparent)}
+
+/* pestañas (computadora) */
+.tabs{top:72px;z-index:19;background:var(--surface);border-bottom:1px solid var(--line)}
+.tabs a{text-transform:uppercase;letter-spacing:.03em;font-size:14px;font-weight:500;color:var(--ink);opacity:.85;min-height:52px;border-bottom-width:3px}
+.tabs a .ic{display:none}
+.tabs a:hover{opacity:1;color:var(--lakeink)}
+.tabs a[aria-current=page]{color:var(--lakeink);border-color:var(--lake);opacity:1}
+.tabs .bd{background:var(--coral);color:#fff}
+.gs input{border-radius:99px;background:light-dark(#ece8f4,#2a2a2c);border-color:transparent}
+.gs>.ic{color:var(--lakeink)}
+
+/* inicio */
+.home{padding:20px max(5vw,16px) 4px}
+.abar .gs{flex:0 1 340px;min-width:200px;margin-left:auto;padding:0}
+.abar .gs input{min-height:44px}
+body:not([data-r=resumen]) .home{display:none}
+.hcard{background:var(--surface);border-radius:16px;padding:22px clamp(18px,3vw,32px) 16px;text-align:center;border:1px solid var(--line)}
+.hcard .next{margin:0;background:none;padding:0;border-radius:0}
+.hcard .next .lab{display:inline-flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;color:var(--lakeink);font-size:clamp(18px,2.4vw,24px);font-weight:700;line-height:1.25}
+.hcard .next .lab .ic{width:30px;height:30px;stroke-width:1.6}
+.hcard .next .big{font-size:clamp(26px,3.6vw,38px);font-weight:700;color:var(--ink);margin:10px 0 4px}
+.hcard .next .t{color:var(--ink);font-size:clamp(17px,2vw,20px);line-height:1.4;opacity:.92}
+.hcard .next .tag{margin-top:10px}
+.hcard .next button{margin-top:14px;background:var(--lake);color:var(--onp);border-color:var(--lake);border-radius:99px;padding:6px 22px}
+.hcard .sub{color:var(--mute);font-size:14px;margin:14px 0 0}
+.hcard .srcbar{justify-content:center;color:var(--mute);font-size:13px;margin-top:8px;gap:8px}
+.hcard .fz button{color:var(--lakeink);border-color:var(--line);border-radius:99px;background:transparent;min-height:36px}
+.home .sk{background:linear-gradient(90deg,var(--card) 25%,var(--line) 50%,var(--card) 75%);background-size:200% 100%}
+
+.rowh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:28px 0 12px}
+.rowh h2{margin:0;font-size:clamp(22px,2.6vw,28px)}
+.rlink{color:var(--lakeink);font-weight:500;text-decoration:none;font-size:16px;min-height:44px;display:inline-flex;align-items:center}
+.hrow{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 0 8px;margin:0;list-style:none;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.hrow>*{scroll-snap-align:start;flex:none}
+
+/* próximas fechas: tarjetas horizontales */
+.agenda{border:0}
+.agenda li{display:flex;flex-direction:column;gap:8px;width:220px;min-height:150px;padding:14px;border:0;border-radius:12px;background:var(--card)}
+.agenda .d{font-size:30px;font-weight:700;color:var(--lakeink);line-height:1}
+.agenda .d small{color:var(--mute);font-size:13px;font-weight:500;margin-top:6px}
+.agenda .who{display:block;font-weight:700;font-size:16px;margin-top:4px;color:var(--ink)}
+.agenda .what{color:var(--mute);font-size:14px;line-height:1.35}
+.agenda .tag{margin-bottom:2px}
+
+/* secciones: mosaicos */
+.tiles a{display:flex;flex-direction:column;gap:10px;width:132px;color:var(--ink);text-decoration:none;font-size:15px;font-weight:500;line-height:1.25}
+.tiles .ti{display:flex;align-items:center;justify-content:center;width:132px;height:112px;border-radius:12px;background:var(--card);color:var(--lakeink);transition:background .15s}
+.tiles .ti .ic{width:40px;height:40px;stroke-width:1.4}
+.tiles a:hover .ti{background:color-mix(in srgb,var(--lake) 18%,var(--card))}
+
+/* componentes generales */
+.kpi,.card,.sug>div,.tl,.cal .day:not(.out),.isteps li{background:var(--card)}
+.kpi{border-radius:12px}.kpi b{font-weight:700;color:var(--ink)}
+.kpi.warn b{color:var(--coral)}
+.card{border-radius:12px}
+.filters{background:var(--surface);border:1px solid var(--line)}
+th{border-bottom-color:var(--line);color:var(--mute)}
+td{border-bottom-color:var(--line)}
+select,input,textarea{background:var(--card);border-color:var(--line);border-radius:10px}
+button,.btn{border-radius:99px;border-color:var(--line);background:var(--card);color:var(--ink);font-weight:500;transition:background .15s,border-color .15s}
+button:hover,.btn:hover{border-color:var(--lake)}
+button[aria-pressed=true]{background:var(--lake);color:var(--onp);border-color:var(--lake)}
+button.pri,.btn.pri,button.pri2{background:var(--lake);color:var(--onp);border-color:var(--lake)}
+.isteps li::before{background:var(--lake);color:var(--onp)}
+.btn.wa,.sharebar button.wa{background:#1f8f4e;border-color:#1f8f4e;color:#fff}
+.slot{background:var(--surface);border-color:var(--line)}
+.gpanel{background:var(--surface)}
+.tl{border-top-color:var(--lake)}
+.S,.sw.S{background:var(--lake)}
+.jump:hover{background:color-mix(in srgb,var(--lake) 14%,transparent)}
+select:focus-visible,input:focus-visible,textarea:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{outline-color:var(--lake)}
+dialog{background:var(--surface);border:1px solid var(--line)}
+dialog::backdrop{background:#000a}
+#gres{background:var(--surface)}
+#toast{background:var(--lake);color:var(--onp)}
+footer .wrap{border-top-color:var(--line)}
+
+/* menú Más: lista con íconos */
+.mlist{display:flex;flex-direction:column;gap:6px;margin:12px 0}
+.mlist a{display:flex;align-items:center;gap:20px;min-height:76px;padding:8px 14px;border-radius:10px;background:var(--card);color:var(--ink);text-decoration:none;font-size:18px;font-weight:500}
+.mlist .mi{display:flex;align-items:center;justify-content:center;width:44px;color:var(--lakeink)}
+.mlist .mi .ic{width:34px;height:34px;stroke-width:1.4}
+.mlist .chev{margin-left:auto;color:var(--mute)}
+.mlist a:active{background:color-mix(in srgb,var(--lake) 18%,var(--card))}
+
+@media(max-width:700px){
+ .abar{min-height:64px;padding:6px 8px 6px 14px}
+ .brand{gap:10px;flex:1 1 0}.brand .logo{width:38px;height:38px;border-radius:10px}
+ .appbar h1{font-size:26px}
+ .ib{width:44px;height:44px;min-height:44px}
+ .tabs{display:none}
+ .abar{flex-wrap:wrap;row-gap:4px}.abar .gs{order:3;flex:1 1 100%;margin:0 6px 4px 0}
+ .home{padding-top:14px}
+ .hcard{padding:18px 16px 14px;border-radius:14px}
+ #info{display:none}.hcard .srcbar>span[aria-hidden]{display:none}
+ .agenda li{width:200px}
+ .tiles a,.tiles .ti{width:116px}.tiles .ti{height:100px}
+ .bnav{background:var(--surface);border-top:1px solid var(--line);box-shadow:none}
+ .bnav a,.bnav button{font-size:13px;font-weight:500;color:var(--ink);opacity:.8;min-height:64px}
+ .bnav .ic{width:28px;height:28px;stroke-width:1.5}
+ .bnav [aria-current=page]{color:var(--lakeink);opacity:1;font-weight:700}
+ .bnav [aria-current=page]::before{display:none}
+ body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+ #more{margin:auto 0 0;max-width:100vw;width:100vw;border-radius:18px 18px 0 0;border-bottom:0}
+ #more .dlg{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+}
+@media(prefers-reduced-motion:reduce){.tiles .ti,button,.btn{transition:none}}
+@media print{.appbar,.home{display:none!important}}
+
 </style>
 <script>window.__err=function(m){try{var s=document.getElementById('srcinfo');if(s){s.textContent='Error: '+m;s.style.color='#ffd2c2'}}catch(_){}};window.addEventListener('error',function(e){window.__err((e.message||'desconocido')+' (línea '+(e.lineno||'?')+')')});window.addEventListener('unhandledrejection',function(e){window.__err(String(e.reason&&e.reason.message||e.reason))});</script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -220,28 +351,42 @@ button.pri2{background:var(--lake);color:#fff;border-color:var(--lake)}
 <symbol id="i-gen" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></symbol>
 <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/></symbol>
 <symbol id="i-pdf" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9 14h6M9 17h4"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
 <symbol id="i-out" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
 </defs></svg>
-<header class="band hero"><div class="wrap herogrid">
-  <div>
-    <div class="brand"><svg class="logo" viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="lg-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#11648a"/><stop offset="1" stop-color="#0b4f6c"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#lg-bg)"/><path d="M0 360 C120 330 200 395 300 372 C380 354 440 330 512 344 L512 400 C512 461 461 512 400 512 L112 512 C51 512 0 461 0 400 Z" fill="#0f7c8c" opacity=".55"/><g fill="none" stroke="#ff8a6b" stroke-width="18" stroke-linecap="round"><path d="M330 118 a70 70 0 0 1 0 92"/><path d="M368 88 a115 115 0 0 1 0 152"/></g><rect x="236" y="104" width="44" height="92" rx="22" fill="#fff"/><path d="M258 196 v38" stroke="#fff" stroke-width="12" stroke-linecap="round"/><path d="M148 250 h220 l-22 40 h-176 z" fill="#fff"/><path d="M176 290 h160 l-16 150 h-128 z" fill="#fff"/><rect x="200" y="318" width="112" height="10" rx="5" fill="#0b4f6c" opacity=".35"/><rect x="160" y="436" width="192" height="22" rx="11" fill="#fff"/></svg><div><p class="eyebrow" id="eyebrow"></p>
-    <h1>Programa de discursos públicos</h1></div></div>
-    <p class="sub" id="info"></p>
-    <p class="sub" id="today"></p>
-    <div class="hacts"><button type="button" class="pri" id="binst"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg>Instalar en el teléfono</button><a class="btn ghost" id="bedit" href="#" target="_blank" rel="noopener" hidden><svg class="ic" aria-hidden="true"><use href="#i-edit"/></svg>Editar programa</a></div>
-    <div class="srcbar"><span id="srcinfo" role="status">Cargando datos…</span><button type="button" id="reload" hidden><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg>Actualizar</button><span class="fz" role="group" aria-label="Tamaño de letra"><button type="button" id="fzm" aria-label="Letra más pequeña">A−</button><button type="button" id="fzp" aria-label="Letra más grande">A+</button></span></div>
-    <div class="next" id="next"></div>
-  </div>
-  <div>
-    <p class="sub" style="margin:0 0 10px;font-weight:600">Próximas fechas</p>
-    <ul class="agenda" id="agenda"></ul>
-  </div>
+<header class="appbar"><div class="wrap abar">
+  <div class="brand"><svg class="logo" viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="lg-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d2f6b"/><stop offset="1" stop-color="#211a3b"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#lg-bg)"/><path d="M0 360 C120 330 200 395 300 372 C380 354 440 330 512 344 L512 400 C512 461 461 512 400 512 L112 512 C51 512 0 461 0 400 Z" fill="#7a62c9" opacity=".45"/><g fill="none" stroke="#cdbbff" stroke-width="18" stroke-linecap="round"><path d="M330 118 a70 70 0 0 1 0 92"/><path d="M368 88 a115 115 0 0 1 0 152"/></g><rect x="236" y="104" width="44" height="92" rx="22" fill="#fff"/><path d="M258 196 v38" stroke="#fff" stroke-width="12" stroke-linecap="round"/><path d="M148 250 h220 l-22 40 h-176 z" fill="#fff"/><path d="M176 290 h160 l-16 150 h-128 z" fill="#fff"/><rect x="200" y="318" width="112" height="10" rx="5" fill="#211a3b" opacity=".35"/><rect x="160" y="436" width="192" height="22" rx="11" fill="#fff"/></svg><div class="abt"><h1 id="apptitle">Inicio</h1><p class="eyebrow" id="eyebrow">Programa de discursos públicos</p></div></div>
+  <div class="gs" role="search"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><input id="gq" type="search" placeholder="Buscar nombre, número o congregación" aria-label="Buscar en todo el programa" autocomplete="off"><div id="gres" hidden></div></div><div class="abicons"><button type="button" class="ib" id="reload" aria-label="Actualizar datos" title="Actualizar datos" hidden><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg></button><button type="button" class="ib" id="btheme" aria-label="Cambiar a modo claro" title="Cambiar a modo claro"><svg class="ic" aria-hidden="true"><use href="#i-sun"/></svg></button><button type="button" class="ib" id="binst" aria-label="Instalar en el teléfono" title="Instalar en el teléfono"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg></button><a class="ib" id="bedit" href="#" target="_blank" rel="noopener" aria-label="Editar programa en la hoja" title="Editar programa en la hoja" hidden><svg class="ic" aria-hidden="true"><use href="#i-edit"/></svg></a></div>
 </div></header>
 
+
 <nav class="tabs" aria-label="Secciones"><div class="wrap" id="tabs">
-  <a href="#resumen"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg>Resumen</a><a href="#por-cubrir"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg>Por cubrir <span class="bd" id="bd-cubrir" hidden></span></a><a href="#programa"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg>Programa</a><a href="#oradores"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>Oradores</a><a href="#temas"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg>Temas</a><a href="#intercambios"><svg class="ic" aria-hidden="true"><use href="#i-swap"/></svg>Intercambios</a><a href="#anfitriones"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg>Anfitriones</a><a href="#grupos"><svg class="ic" aria-hidden="true"><use href="#i-group"/></svg>Grupos</a><a href="#generar"><svg class="ic" aria-hidden="true"><use href="#i-gen"/></svg>Generar programa</a><a href="#imprimir"><svg class="ic" aria-hidden="true"><use href="#i-print"/></svg>Imprimir</a><div class="gs" role="search"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><input id="gq" type="search" placeholder="Buscar nombre, número o congregación" aria-label="Buscar en todo el programa" autocomplete="off"><div id="gres" hidden></div></div>
+  <a href="#resumen"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg>Resumen</a><a href="#por-cubrir"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg>Por cubrir <span class="bd" id="bd-cubrir" hidden></span></a><a href="#programa"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg>Programa</a><a href="#oradores"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>Oradores</a><a href="#temas"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg>Temas</a><a href="#intercambios"><svg class="ic" aria-hidden="true"><use href="#i-swap"/></svg>Intercambios</a><a href="#anfitriones"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg>Anfitriones</a><a href="#grupos"><svg class="ic" aria-hidden="true"><use href="#i-group"/></svg>Grupos</a><a href="#generar"><svg class="ic" aria-hidden="true"><use href="#i-gen"/></svg>Generar programa</a><a href="#imprimir"><svg class="ic" aria-hidden="true"><use href="#i-print"/></svg>Imprimir</a>
 </div></nav>
 
+<section class="home" id="home"><div class="wrap">
+  <div class="hcard">
+    <div class="next" id="next"></div>
+    <p class="sub" id="info"></p>
+    <div class="srcbar"><span id="today"></span><span aria-hidden="true">·</span><span id="srcinfo" role="status">Cargando datos…</span><span class="fz" role="group" aria-label="Tamaño de letra"><button type="button" id="fzm" aria-label="Letra más pequeña">A−</button><button type="button" id="fzp" aria-label="Letra más grande">A+</button></span></div>
+  </div>
+  <div class="rowh"><h2>Próximas fechas</h2><a href="#programa" class="rlink">Ver programa</a></div>
+  <ul class="agenda hrow" id="agenda"></ul>
+  <div class="rowh"><h2>Secciones</h2></div>
+  <div class="tiles hrow">
+    <a href="#por-cubrir"><span class="ti"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg></span>Por cubrir</a>
+    <a href="#programa"><span class="ti"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg></span>Programa</a>
+    <a href="#generar"><span class="ti"><svg class="ic" aria-hidden="true"><use href="#i-gen"/></svg></span>Generar programa</a>
+    <a href="#oradores"><span class="ti"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg></span>Oradores</a>
+    <a href="#temas"><span class="ti"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg></span>Temas</a>
+    <a href="#intercambios"><span class="ti"><svg class="ic" aria-hidden="true"><use href="#i-swap"/></svg></span>Intercambios</a>
+    <a href="#anfitriones"><span class="ti"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg></span>Anfitriones</a>
+    <a href="#grupos"><span class="ti"><svg class="ic" aria-hidden="true"><use href="#i-group"/></svg></span>Grupos</a>
+    <a href="#imprimir"><span class="ti"><svg class="ic" aria-hidden="true"><use href="#i-print"/></svg></span>Imprimir</a>
+  </div>
+</div></section>
 <main id="main">
 <section class="view band" id="v-resumen"><div class="wrap">
   <div class="kpis" id="kpis"></div>
@@ -392,7 +537,7 @@ button.pri2{background:var(--lake);color:#fff;border-color:var(--lake)}
 <div id="toast" role="status" aria-live="polite"></div>
 <dialog id="more" aria-label="Más secciones"><div class="dlg">
   <div class="head" style="margin:0"><h3>Más secciones</h3><button type="button" id="mclose">Cerrar</button></div>
-  <div class="grid"><a href="#generar"><svg class="ic" aria-hidden="true"><use href="#i-gen"/></svg>Generar programa</a><a href="#temas"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg>Temas</a><a href="#intercambios"><svg class="ic" aria-hidden="true"><use href="#i-swap"/></svg>Intercambios</a><a href="#anfitriones"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg>Anfitriones</a><a href="#grupos"><svg class="ic" aria-hidden="true"><use href="#i-group"/></svg>Grupos</a><a href="#imprimir"><svg class="ic" aria-hidden="true"><use href="#i-print"/></svg>Imprimir</a></div>
+  <div class="mlist"><a href="#generar"><span class="mi"><svg class="ic" aria-hidden="true"><use href="#i-gen"/></svg></span>Generar programa<svg class="ic chev" aria-hidden="true"><use href="#i-chev"/></svg></a><a href="#temas"><span class="mi"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg></span>Temas<svg class="ic chev" aria-hidden="true"><use href="#i-chev"/></svg></a><a href="#intercambios"><span class="mi"><svg class="ic" aria-hidden="true"><use href="#i-swap"/></svg></span>Intercambios<svg class="ic chev" aria-hidden="true"><use href="#i-chev"/></svg></a><a href="#anfitriones"><span class="mi"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg></span>Anfitriones<svg class="ic chev" aria-hidden="true"><use href="#i-chev"/></svg></a><a href="#grupos"><span class="mi"><svg class="ic" aria-hidden="true"><use href="#i-group"/></svg></span>Grupos<svg class="ic chev" aria-hidden="true"><use href="#i-chev"/></svg></a><a href="#imprimir"><span class="mi"><svg class="ic" aria-hidden="true"><use href="#i-print"/></svg></span>Imprimir<svg class="ic chev" aria-hidden="true"><use href="#i-chev"/></svg></a></div>
   <p style="margin:8px 0 4px"><b>Tamaño de letra</b></p><div class="seg"><button type="button" id="fzm2">A− Más pequeña</button><button type="button" id="fzp2">A+ Más grande</button></div>
   <div class="seg" style="margin-top:16px"><button type="button" class="pri" id="binst2"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg>Instalar en el teléfono</button><a class="btn" id="bedit3" href="#" target="_blank" rel="noopener" hidden><svg class="ic" aria-hidden="true"><use href="#i-edit"/></svg>Editar programa</a></div>
 </div></dialog>
@@ -530,12 +675,12 @@ async function copy(text,el){try{await navigator.clipboard.writeText(text);el.te
 
 /* ---------- HERO ---------- */
 function hero(){
-  const C=M.cfg;$('eyebrow').textContent=C['Congregación']||'';
+  const C=M.cfg;$('eyebrow').textContent=['Discursos públicos',C['Congregación']].filter(Boolean).join(' · ');
   const sheet=String(C['Hoja']||'');['bedit','bedit2','bedit3'].forEach(id=>{const a=$(id);if(sheet){a.href=sheet;a.hidden=false}else a.hidden=true});
   $('info').textContent=[C['Dirección'],C['Reuniones']&&'Reuniones: '+C['Reuniones']].filter(Boolean).join(' · ');
-  $('today').textContent='Hoy es '+fmt(TODAY,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  $('today').textContent='Hoy: '+fmt(TODAY,{weekday:'long',day:'numeric',month:'long'});
   const nx=P.find(r=>r.t==='Local'&&r.d>=TODAY);
-  $('next').innerHTML=nx?`<div class="lab">Próximo discurso en casa · ${esc(fl(nx.d))}${hora(nx)?' · '+esc(hora(nx)):''} (${days(TODAY,nx.d)===0?'hoy':'en '+days(TODAY,nx.d)+' días'})</div><div class="big">${esc(nx.o||'Orador por asignar')}</div><div class="t">${detail(nx)}${nx.orig?' — de '+esc(nx.orig):''}${nx.notas?' · '+esc(nx.notas):''}</div><div>${st(nx.e)}${nx.anf?`<span class="tag t-Local">Anfitrión: ${esc(nx.anf)}</span>`:''}</div>${nx.o?`<button type="button" data-msg="${P.indexOf(nx)}">Enviar recordatorio</button>`:''}`:'<div class="lab">No hay discursos en casa programados.</div>';
+  $('next').innerHTML=nx?`<div class="lab"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span>Próximo discurso en casa · ${esc(fl(nx.d))}${hora(nx)?' · '+esc(hora(nx)):''} (${days(TODAY,nx.d)===0?'hoy':'en '+days(TODAY,nx.d)+' días'})</span></div><div class="big">${esc(nx.o||'Orador por asignar')}</div><div class="t">${detail(nx)}${nx.orig?' — de '+esc(nx.orig):''}${nx.notas?' · '+esc(nx.notas):''}</div><div>${st(nx.e)}${nx.anf?`<span class="tag t-Local">Anfitrión: ${esc(nx.anf)}</span>`:''}</div>${nx.o?`<button type="button" data-msg="${P.indexOf(nx)}">Enviar recordatorio</button>`:''}`:'<div class="lab">No hay discursos en casa programados.</div>';
   const up=P.filter(r=>r.d>=TODAY&&r!==nx).slice(0,5);
   $('agenda').innerHTML=up.map(r=>`<li><div class="d">${r.d.getDate()} ${esc(fmt(r.d,{month:'short'}).replace('.',''))}<small>${esc(cap(fmt(r.d,{weekday:'long'})))}${r.h?' · '+esc(r.h):''}</small></div><div>${r.e==='Pendiente'?'<span class="tag t-Pendiente">Pendiente</span>':tag(r)}<span class="who">${esc(r.o||(r.t==='Evento'?'':'Sin orador'))}</span><div class="what">${detail(r)}${r.t==='Saliente'?' — va a '+esc(r.lugar):r.t==='Local'&&r.orig?' — de '+esc(r.orig):''}</div></div></li>`).join('')||'<li><div></div><div>No hay más fechas.</div></li>';
 }
@@ -731,11 +876,12 @@ function all(){hero();temaCalc();resumen();porCubrir();programa();oradores();tem
 
 const ROUTES=['resumen','por-cubrir','programa','oradores','temas','intercambios','anfitriones','grupos','generar','imprimir'];
 const GH=GAS&&google.script.history;let CUR='resumen';
-function show(h){const r=ROUTES.includes(h)?h:'resumen';CUR=r;
+const TITLES={resumen:'Inicio','por-cubrir':'Por cubrir',programa:'Programa',oradores:'Oradores',temas:'Temas',intercambios:'Intercambios',anfitriones:'Anfitriones',grupos:'Grupos',generar:'Generar programa',imprimir:'Imprimir'};
+function show(h){const r=ROUTES.includes(h)?h:'resumen';CUR=r;document.body.dataset.r=r;$('apptitle').textContent=TITLES[r];
   ROUTES.forEach(x=>$('v-'+x).classList.toggle('on',x===r));
   document.querySelectorAll('#tabs a,.bnav a').forEach(a=>a.getAttribute('href')==='#'+r?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   if(!['resumen','por-cubrir','programa','oradores'].includes(r))$('bmore').setAttribute('aria-current','page');else $('bmore').removeAttribute('aria-current');
-  const t=document.querySelector('.tabs');if(window.scrollY>t.offsetTop)window.scrollTo({top:t.offsetTop})}
+  if(window.scrollY>0)window.scrollTo({top:0})}
 function route(){show(location.hash.slice(1))}
 function go(r){if(r===CUR)return show(r);if(GH){google.script.history.push({r},{},r);show(r)}else{show(r);location.hash=r}}
 window.addEventListener('hashchange',route);
@@ -798,7 +944,7 @@ async function makeImage(){
   const [y,m]=$('pm').value.split('-').map(Number);const R=P.filter(r=>r.d.getFullYear()===y&&r.d.getMonth()===m);const C=M.cfg;
   try{await document.fonts.ready}catch(_){}
   const LG=await logoImg();
-  const W=1080,PAD=64,F="Archivo, system-ui, sans-serif";
+  const W=1080,PAD=64,F="Roboto, system-ui, sans-serif";
   const cv=document.createElement('canvas');const ctx=cv.getContext('2d');const cuts=[250];
   const secs=[['En nuestra congregación',R.filter(r=>r.t!=='Saliente')],['Nuestros oradores visitan',R.filter(r=>r.t==='Saliente')]];
   const rowsOf=rs=>rs.map(r=>{const who=r.t==='Evento'?(r.tema||'Evento'):(r.o||'Orador por asignar');
@@ -806,19 +952,19 @@ async function makeImage(){
     const where=r.t==='Saliente'?'En '+r.lugar:(r.t==='Local'&&r.orig&&!isHome(r.orig)?'De '+r.orig:'');
     return{date:cap(fmt(r.d,{weekday:'short'})).replace('.','')+' '+r.d.getDate(),time:hora(r),who,sub,where,ev:r.t==='Evento',pend:r.e==='Pendiente'}});
   const layout=draw=>{let yy=0;
-    if(draw){ctx.fillStyle='#0b4f6c';ctx.fillRect(0,0,W,250);ctx.fillStyle='#bfe0ec';ctx.font='600 30px '+F;ctx.fillText(C['Congregación']||'',PAD,82);
-      ctx.fillStyle='#fff';ctx.font='800 64px '+F;ctx.fillText('Discursos públicos',PAD,160);ctx.fillStyle='#ffd2c2';ctx.font='700 40px '+F;ctx.fillText(MES[m]+' '+y,PAD,215);if(LG)ctx.drawImage(LG,W-PAD-150,50,150,150)}
+    if(draw){ctx.fillStyle='#241c3d';ctx.fillRect(0,0,W,250);ctx.fillStyle='#cdbbff';ctx.font='600 30px '+F;ctx.fillText(C['Congregación']||'',PAD,82);
+      ctx.fillStyle='#fff';ctx.font='800 64px '+F;ctx.fillText('Discursos públicos',PAD,160);ctx.fillStyle='#e4dafd';ctx.font='700 40px '+F;ctx.fillText(MES[m]+' '+y,PAD,215);if(LG)ctx.drawImage(LG,W-PAD-150,50,150,150)}
     yy=300;
     for(const [title,rs] of secs){const rows=rowsOf(rs);
-      if(draw){ctx.fillStyle='#10232c';ctx.font='800 38px '+F;ctx.fillText(title,PAD,yy);ctx.fillStyle='#c8401f';ctx.fillRect(PAD,yy+16,90,6)}
+      if(draw){ctx.fillStyle='#10232c';ctx.font='800 38px '+F;ctx.fillText(title,PAD,yy);ctx.fillStyle='#6b4fbb';ctx.fillRect(PAD,yy+16,90,6)}
       yy+=60;
       if(!rows.length){if(draw){ctx.fillStyle='#5b6d75';ctx.font='400 30px '+F;ctx.fillText('Sin fechas este mes',PAD,yy+20)}yy+=70;continue}
       for(const r of rows){const x2=PAD+210,mw=W-x2-PAD;ctx.font='400 28px '+F;const sl=r.sub?wrapText(ctx,r.sub,mw):[];const h=Math.max(96,54+sl.length*38+(r.where?38:0)+14);
-        if(draw){ctx.fillStyle=r.pend?'#fde5dd':r.ev?'#eef1f3':'#f4f8fa';ctx.beginPath();if(ctx.roundRect)ctx.roundRect(PAD-16,yy-8,W-2*PAD+32,h,18);else ctx.rect(PAD-16,yy-8,W-2*PAD+32,h);ctx.fill();
-          ctx.fillStyle='#0b4f6c';ctx.font='800 36px '+F;ctx.fillText(r.date,PAD,yy+38);if(r.time){ctx.fillStyle='#5b6d75';ctx.font='600 24px '+F;ctx.fillText(r.time,PAD,yy+72)}
+        if(draw){ctx.fillStyle=r.pend?'#fde5dd':r.ev?'#f0eef3':'#f5f2fb';ctx.beginPath();if(ctx.roundRect)ctx.roundRect(PAD-16,yy-8,W-2*PAD+32,h,18);else ctx.rect(PAD-16,yy-8,W-2*PAD+32,h);ctx.fill();
+          ctx.fillStyle='#5b3fa8';ctx.font='800 36px '+F;ctx.fillText(r.date,PAD,yy+38);if(r.time){ctx.fillStyle='#5b6d75';ctx.font='600 24px '+F;ctx.fillText(r.time,PAD,yy+72)}
           ctx.fillStyle=r.pend?'#8a2a12':'#10232c';ctx.font='700 32px '+F;ctx.fillText(r.who,x2,yy+38);
           ctx.fillStyle='#33454d';ctx.font='400 28px '+F;sl.forEach((l,i)=>ctx.fillText(l,x2,yy+80+i*38));
-          if(r.where){ctx.fillStyle='#0f7c8c';ctx.font='600 26px '+F;ctx.fillText(r.where,x2,yy+80+sl.length*38)}}
+          if(r.where){ctx.fillStyle='#6b4fbb';ctx.font='600 26px '+F;ctx.fillText(r.where,x2,yy+80+sl.length*38)}}
         yy+=h+14;if(draw)cuts.push(yy-7)}
       yy+=36}
     if(draw){ctx.fillStyle='#5b6d75';ctx.font='400 26px '+F;const foot=[C['Dirección'],C['Reuniones']&&'Reuniones: '+C['Reuniones']].filter(Boolean).join(' · ');wrapText(ctx,foot,W-2*PAD).forEach((l,i)=>ctx.fillText(l,PAD,yy+i*34))}
@@ -971,9 +1117,9 @@ function genText(){const [y,m]=$('gm').value.split('-').map(Number);
     return `*${r.d.getDate()} de ${MES[m].toLowerCase()}*${r.n?' · Discurso núm. '+r.n:''}\n«${r.tema||'Por asignar'}»\n• Orador: ${r.o||'Por asignar'}${r.orig&&!isHome(r.orig)?' ('+r.orig+')':''}\n• Presidente: ${row.p||'—'}\n• Lector: ${row.l||'—'}\n• Hospitalidad: ${row.h?'Grupo '+row.h:'—'}${row.out.length?'\n• Fuera: '+row.out.join(', '):''}`}).join('\n\n')}
 async function genImage(){
   const [y,m]=$('gm').value.split('-').map(Number);const C=M.cfg;try{await document.fonts.ready}catch(_){}const LG=await logoImg();
-  const W=1080,PAD=60,F="Archivo, system-ui, sans-serif";const cv=document.createElement('canvas');const ctx=cv.getContext('2d');const cuts=[240];
+  const W=1080,PAD=60,F="Roboto, system-ui, sans-serif";const cv=document.createElement('canvas');const ctx=cv.getContext('2d');const cuts=[240];
   const lay=draw=>{let yy=0;
-    if(draw){ctx.fillStyle='#0b4f6c';ctx.fillRect(0,0,W,240);ctx.fillStyle='#bfe0ec';ctx.font='600 30px '+F;ctx.fillText(C['Congregación']||'',PAD,78);ctx.fillStyle='#fff';ctx.font='800 62px '+F;ctx.fillText('Discursos públicos',PAD,152);ctx.fillStyle='#ffd2c2';ctx.font='700 40px '+F;ctx.fillText(MES[m]+' '+y,PAD,205);if(LG)ctx.drawImage(LG,W-PAD-150,45,150,150)}
+    if(draw){ctx.fillStyle='#241c3d';ctx.fillRect(0,0,W,240);ctx.fillStyle='#cdbbff';ctx.font='600 30px '+F;ctx.fillText(C['Congregación']||'',PAD,78);ctx.fillStyle='#fff';ctx.font='800 62px '+F;ctx.fillText('Discursos públicos',PAD,152);ctx.fillStyle='#e4dafd';ctx.font='700 40px '+F;ctx.fillText(MES[m]+' '+y,PAD,205);if(LG)ctx.drawImage(LG,W-PAD-150,45,150,150)}
     yy=280;
     for(const row of GEN.rows){const r=row.r;ctx.font='700 32px '+F;const tl=wrapText(ctx,'«'+(r.tema||(row.ev?'Evento':'Por asignar'))+'»',W-2*PAD-40);
       const lines=row.ev?[]:[['Orador',(r.o||'Por asignar')+(r.orig&&!isHome(r.orig)?' ('+r.orig+')':'')],['Presidente',row.p||'—'],['Lector',row.l||'—'],['Hospitalidad',row.h?'Grupo '+row.h:'—']].concat(row.out.length?[['Fuera',row.out.join(', ')]]:[]);
@@ -1032,6 +1178,8 @@ $('gsave').addEventListener('click',()=>{if(!GAS)return;const data=GEN.rows.filt
 
 
 $('reload').addEventListener('click',()=>{boot();toast('Actualizando…')});
+function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('pd-theme',t)}catch(_){}const b=$('btheme');const l=t==='dark'?'Cambiar a modo claro':'Cambiar a modo oscuro';b.setAttribute('aria-label',l);b.title=l;b.querySelector('use').setAttribute('href',t==='dark'?'#i-sun':'#i-moon')}
+setTheme(document.documentElement.dataset.theme==='light'?'light':'dark');$('btheme').addEventListener('click',()=>{setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');toast(document.documentElement.dataset.theme==='dark'?'Modo oscuro':'Modo claro')});
 /* instalar */
 const STEPS={
  android:[`Abra este enlace en <b>Chrome</b> (el navegador de colores).`,`Toque los tres puntos <span class="kbd">${ic('dots')}</span> arriba a la derecha.`,`Toque <b>Agregar a la pantalla principal</b> (o <b>Instalar app</b>).`,`Toque <b>Agregar</b>. Listo: busque el ícono en su pantalla de inicio.`],
