@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Programa de discursos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calmo y ordenado, como el tablero de anuncios del Salón del Reino.
+   IDEA: la hoja impresa del programa, con fechas grandes colgando a la izquierda.
+   PICTURE: el próximo discurso en grande y la agenda de las semanas siguientes en la banda azul del lago.
+   COLOUR and TYPE: azul lago de Atitlán #0b4f6c, cielo pálido, acento coral; Archivo 800 + Archivo.
+   LAYOUT: banda azul, pestañas pegadas arriba, una vista por pestaña con tarjetas, tablas y calendario. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0a1a22);--ink:light-dark(#10232c,#e8f1f5);--mute:light-dark(#46565e,#aac0c9);
+--lake:light-dark(#0b4f6c,#0d3b50);--lakeink:light-dark(#0b4f6c,#7cc6e2);--sky:light-dark(#dcedf4,#12303e);--line:light-dark(#d9e3e8,#21414f);
+--coral:light-dark(#c8401f,#ff7a59);--teal:light-dark(#0f7c8c,#4cc3d3);--ev:light-dark(#8a97a0,#7f8e97);
+--pend:light-dark(#fde5dd,#3a2119);--warn:light-dark(#fff4cc,#3a3214);--card:light-dark(#f4f8fa,#0f2530)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-weight:800;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:26px;margin-bottom:14px}h3{font-size:18px}
+.hero{background:var(--lake);color:#fff;padding-bottom:28px}
+.hero .sub{color:#bfe0ec;margin:6px 0 0;font-size:15px}
+.herogrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,4vw,56px);align-items:start}
+.next{margin-top:22px;background:#ffffff14;border-radius:14px;padding:18px 20px}
+.next .lab{font-size:14px;color:#bfe0ec;font-weight:600}.next .big{font-size:clamp(26px,3.4vw,36px);font-weight:800;line-height:1.1;margin:6px 0}
+.next .t{color:#e3f2f7}.next button{margin-top:12px;background:#fff;color:#0b4f6c;border-color:#fff}
+.srcbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px;font-size:14px;color:#bfe0ec}
+.srcbar button{min-height:36px;padding:2px 12px;background:transparent;color:#fff;border-color:#ffffff88}
+.agenda{list-style:none;margin:0;padding:0;border-top:1px solid #ffffff33}
+.agenda li{display:grid;grid-template-columns:6.8em minmax(0,1fr);gap:16px;padding:12px 0;border-bottom:1px solid #ffffff33}
+.agenda .d{font-weight:800;font-size:28px;line-height:1;white-space:nowrap}.agenda .d small{display:block;font-size:13px;font-weight:500;color:#bfe0ec;margin-top:4px;white-space:normal}
+.agenda .who{font-weight:600}.agenda .what{color:#d7ebf2;font-size:15px}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:1px 9px;border-radius:99px;margin-right:6px;white-space:nowrap;vertical-align:1px}
+.t-Local{background:light-dark(#e0f4f6,#0f3d44);color:light-dark(#0b5560,#9be6ef)}.t-Saliente{background:light-dark(#e3edf3,#14354a);color:light-dark(#0b4f6c,#a9d4ee)}.t-Evento{background:light-dark(#e6e9eb,#2a3439);color:light-dark(#45525a,#c9d3d8)}
+.t-Pendiente{background:light-dark(#ffd9cc,#4a2216);color:light-dark(#8a2a12,#ffb39c)}.t-Porconfirmar{background:light-dark(#fff0c2,#3d3410);color:light-dark(#6b5000,#f3d77a)}.t-Confirmado{background:light-dark(#d6f3e4,#123d2a);color:light-dark(#0d5c3a,#8fe3b8)}
+.tabs{position:sticky;top:0;z-index:6;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs .wrap{display:flex;flex-wrap:wrap;gap:2px;padding:0 max(5vw,16px);max-width:none}
+.tabs a{flex:none;display:flex;align-items:center;gap:6px;min-height:52px;padding:0 14px;color:var(--mute);text-decoration:none;font-weight:600;border-bottom:3px solid transparent}
+.tabs a[aria-current=page]{color:var(--ink);border-color:var(--coral)}
+.tabs .bd{background:var(--coral);color:#fff;border-radius:99px;font-size:12px;padding:0 7px;line-height:18px}
+.view{display:none}.view.on{display:block}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:28px}
+.kpi{background:var(--card);border-radius:12px;padding:14px 16px}
+.kpi b{display:block;font-size:clamp(28px,3.5vw,38px);font-weight:800;line-height:1.05}.kpi span{color:var(--mute);font-size:15px}
+.kpi.warn b{color:var(--coral)}
+.cols{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(24px,4vw,52px)}
+.cols3{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.alerts{list-style:none;margin:0;padding:0}.alerts li{padding:12px 14px;border-left:4px solid var(--coral);background:var(--pend);border-radius:0 10px 10px 0;margin-bottom:10px}
+.alerts li.mid{border-color:#c79a00;background:var(--warn)}.alerts li.info{border-color:var(--teal);background:var(--card)}.alerts b{display:block}
+.alerts a{color:inherit;font-weight:600}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:15px;color:var(--mute);margin-bottom:10px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.mrow{display:grid;grid-template-columns:5.5em minmax(0,1fr) 4.5em;gap:10px;align-items:center;padding:5px 0;font-size:15px}
+.bar{display:flex;height:22px;border-radius:4px;overflow:hidden;background:var(--card)}
+.bar i{display:flex;align-items:center;justify-content:center;height:100%;font-size:12px;font-weight:700;color:#fff;font-style:normal;overflow:hidden}.E,.sw.E{background:repeating-linear-gradient(135deg,var(--ev) 0 6px,light-dark(#b3bdc3,#5d6a71) 6px 10px)!important}.L{background:var(--teal)}.S{background:var(--lake)}.E{background:var(--ev)}
+.n,.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.pend{color:var(--coral);font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:14px;color:var(--mute);font-weight:600;border-bottom:2px solid var(--ink);padding:8px 6px}
+td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.past td{color:var(--mute)}tr.Pendiente td{background:var(--pend)}
+.date{white-space:nowrap;font-weight:600}
+.head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:12px}.head h2{margin:0}
+.count,.note{color:var(--mute);font-size:15px}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:end;background:var(--sky);padding:12px;border-radius:12px;margin-bottom:16px}
+label.f{display:flex;flex-direction:column;font-size:14px;color:var(--mute);font-weight:600}
+select,input,textarea{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+button,.btn{font:inherit;font-weight:600;min-height:44px;padding:6px 16px;border-radius:8px;border:1px solid var(--lakeink);background:var(--bg);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+button.sm{min-height:34px;padding:2px 10px;font-size:14px}
+.btn.wa{background:#1f8f4e;border-color:#1f8f4e;color:#fff}
+button[aria-pressed=true]{background:var(--lake);color:#fff;border-color:var(--lake)}
+select:focus-visible,input:focus-visible,textarea:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal .dow{font-size:13px;color:var(--mute);font-weight:600;text-align:center;padding:4px}
+.cal .day{min-height:96px;background:var(--card);border-radius:8px;padding:6px;font-size:13px}
+.cal .day.out{background:transparent}.cal .day.today{outline:2px solid var(--coral)}
+.cal .day .dn{font-weight:700;color:var(--mute)}.cal .ev{display:block;border-radius:6px;padding:3px 6px;margin-top:4px;line-height:1.3}
+.ev.Local{background:light-dark(#e0f4f6,#0f3d44);color:light-dark(#0b5560,#9be6ef)}.ev.Saliente{background:light-dark(#dfe9f0,#14354a);color:light-dark(#0b4f6c,#a9d4ee)}.ev.Evento{background:light-dark(#e6e9eb,#2a3439);color:light-dark(#45525a,#c9d3d8)}.ev.Pend{background:light-dark(#ffd9cc,#4a2216);color:light-dark(#8a2a12,#ffb39c)}
+.card{background:var(--card);border-radius:14px;padding:16px 18px}
+.card.off{opacity:.6}
+.card h3{margin-bottom:2px}.card .meta{color:var(--mute);font-size:15px}
+.card details{margin-top:10px}.card summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.card ul{margin:6px 0 0;padding-left:18px;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-size:13px;padding:3px 10px;border-radius:99px;border:1px solid var(--line);white-space:nowrap}.chip.y{background:light-dark(#e0f4f6,#0f3d44);color:light-dark(#0b5560,#9be6ef);border-color:transparent}
+.chip.n{color:var(--mute);text-decoration:line-through}
+.stat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px;font-size:13px;line-height:1.25;color:var(--mute)}.stat b{font-size:22px;display:block;color:var(--ink)}
+.heat{display:grid;grid-template-columns:3.4em repeat(12,minmax(0,1fr));gap:3px;font-size:12px;align-items:center}
+.heat .c{height:30px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-weight:600}
+.heat .h{text-align:center;color:var(--mute)}
+.timeline{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.tl{border-top:4px solid var(--lakeink);background:var(--card);border-radius:0 0 10px 10px;padding:10px 12px;font-size:14px}
+.tl.home{border-color:var(--ev)}.tl.empty{border-color:var(--line);color:var(--mute)}.tl.now{outline:2px solid var(--coral)}
+.tl b{display:block;font-size:16px}
+.slot{border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:16px}
+.slot .when{font-size:22px;font-weight:800}
+.sug{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:10px}
+.sug>div{background:var(--card);border-radius:10px;padding:10px 12px;font-size:14px}
+.ok{color:light-dark(#0d7a4a,#7fe0ad);font-weight:600}.rest{color:var(--mute)}
+dialog{border:0;border-radius:16px;padding:0;max-width:min(560px,94vw);width:100%;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #0006}
+dialog::backdrop{background:#0b1d2699}
+.dlg{padding:20px}.dlg textarea{width:100%;min-height:200px;margin:10px 0}
+.dlg .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.sheet{background:#fff;color:#111;border:1px solid var(--line);border-radius:6px;padding:32px;max-width:820px}
+.sheet h2{font-size:24px;margin:0}.sheet h3{margin:22px 0 8px;font-size:16px;border-bottom:2px solid #111;padding-bottom:4px}
+.sheet table{font-size:14px}.sheet th{color:#444;border-color:#111}.sheet td{border-color:#ddd}
+.loading{padding:60px max(5vw,16px);font-size:18px;color:var(--mute)}
+.scroll{overflow-x:auto}
+@media(max-width:860px){.herogrid,.cols{grid-template-columns:minmax(0,1fr)}.cal .day{min-height:70px}.cal .ev{font-size:12px}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}
+.agenda .d{font-size:22px}.agenda li{grid-template-columns:5.4em minmax(0,1fr)}.cal{gap:2px}.cal .day{padding:3px;min-height:56px}.cal .ev .x{display:none}.heat .c{height:24px;font-size:11px}.sheet{padding:16px}}
+@media(prefers-reduced-motion:no-preference){.bar i{transition:width .4s ease}.view.on{animation:fi .25s ease}@keyframes fi{from{opacity:0;transform:translateY(6px)}}}
+@media print{body{background:#fff}header,.tabs,footer,.noprint,body:not(.pgen) .view:not(#v-imprimir),body.pgen .view:not(#v-generar){display:none!important}#v-imprimir{display:block!important;padding:0}.sheet{border:0;padding:0;max-width:none}}
+
+:root{--z:1}body{zoom:var(--z)}
+.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:-3px}
+.tag .ic{width:14px;height:14px;margin-right:4px;vertical-align:-2px}
+.tabs .wrap{align-items:center}.gs{position:relative;margin-left:auto;flex:0 1 300px;min-width:240px;padding:6px 0}
+.gs input{width:100%;padding-left:36px}.gs>.ic{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--mute)}
+#gres{position:absolute;right:0;top:100%;width:min(460px,92vw);max-height:60vh;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px #0003;z-index:30;padding:6px}
+#gres button{display:block;width:100%;text-align:left;border:0;border-radius:8px;min-height:44px;padding:8px 10px;font-weight:500}
+#gres button:hover,#gres button:focus-visible{background:var(--card)}#gres small{display:block;color:var(--mute);font-size:13px}
+#gres .gh{font-size:13px;color:var(--mute);font-weight:700;padding:8px 10px 2px}
+.acts{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+button.sm,.btn.sm{min-height:40px;padding:4px 12px;font-size:14px}
+.jump{font:inherit;font-size:14px;font-weight:600;border:1px solid currentColor;border-radius:99px;background:transparent;color:inherit;min-height:36px;padding:2px 12px;margin:6px 6px 0 0;cursor:pointer}
+.jump:hover{background:#0000000d}.alerts .items{display:flex;flex-wrap:wrap}
+tr.hl td{animation:hl 2.4s ease}@keyframes hl{0%,40%{background:light-dark(#fff1a8,#4d4510)}}
+.slot{border-left-width:6px}.slot.u1{border-left-color:var(--coral)}.slot.u2{border-left-color:#c79a00}.slot.u3{border-left-color:var(--line)}
+.urg{font-size:14px;font-weight:700;margin-top:4px}.u1 .urg{color:var(--coral)}.u2 .urg{color:light-dark(#8a6a00,#f3d77a)}.u3 .urg{color:var(--mute)}
+.sk{background:linear-gradient(90deg,var(--card) 25%,var(--line) 50%,var(--card) 75%);background-size:200% 100%;border-radius:10px;animation:sk 1.3s linear infinite;min-height:20px}
+.hero .sk{background:linear-gradient(90deg,#ffffff14 25%,#ffffff2a 50%,#ffffff14 75%);background-size:200% 100%}
+@keyframes sk{to{background-position:-200% 0}}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:12px;font-weight:600;z-index:60;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:90vw}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.fz{display:inline-flex;gap:4px}.fz button{min-height:36px;padding:2px 10px;background:transparent;color:#fff;border-color:#ffffff88}
+.bnav{display:none}
+#more .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+#more .grid a{display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 14px;border-radius:12px;background:var(--card);color:var(--ink);text-decoration:none;font-weight:600}
+#more ol{padding-left:20px;margin:6px 0}#more li{margin-bottom:4px}
+@media(max-width:700px){
+ .tabs .wrap>a{display:none}.gs{flex:1 1 auto;margin:0}
+ .bnav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -4px 16px #0000001a}
+ .bnav a,.bnav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:60px;font:inherit;font-size:12px;font-weight:600;color:var(--mute);text-decoration:none;background:none;border:0;border-radius:0;padding:4px 2px;position:relative}
+ .bnav .ic{width:24px;height:24px}.bnav [aria-current=page]{color:var(--lakeink)}.bnav [aria-current=page]::before{content:"";position:absolute;top:0;left:25%;right:25%;height:3px;border-radius:0 0 3px 3px;background:var(--coral)}
+ .bnav .bd{position:absolute;top:6px;left:56%;background:var(--coral);color:#fff;border-radius:99px;font-size:11px;padding:0 6px;line-height:17px}
+ body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}#toast{bottom:calc(80px + env(safe-area-inset-bottom))}
+ .hero{padding-top:18px;padding-bottom:18px}.hero h1{font-size:26px}#info,#today{display:none}
+ .next{margin-top:12px;padding:14px 16px}.next .big{font-size:24px}
+ .herogrid>div:last-child{display:none}
+ button.sm,.btn.sm{min-height:44px}
+}
+@media print{.bnav,#toast,.gs{display:none!important}}
+
+.eyebrow{margin:0 0 8px;font-size:14px;font-weight:600;color:#bfe0ec;letter-spacing:.01em}
+.hero h1{font-size:clamp(30px,4.2vw,44px)}
+.hacts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+button.pri,.btn.pri{background:#fff;color:#0b4f6c;border-color:#fff}
+.btn.ghost{background:transparent;color:#fff;border-color:#ffffff99}
+.srcbar #reload{display:inline-flex;align-items:center;gap:6px}
+.isteps{list-style:none;counter-reset:s;margin:16px 0;padding:0;display:grid;gap:12px}
+.isteps li{counter-increment:s;display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:start;background:var(--card);border-radius:12px;padding:12px 14px;font-size:17px;line-height:1.45}
+.isteps li::before{content:counter(s);width:36px;height:36px;border-radius:50%;background:var(--lake);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px}
+.isteps .ic{width:22px;height:22px;vertical-align:-5px;color:var(--lakeink)}
+.kbd{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:8px;padding:1px 8px;background:var(--bg);font-weight:600;white-space:nowrap}
+.ilink{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid var(--line);padding-top:12px}
+.ilink code{font-size:13px;background:var(--card);padding:6px 8px;border-radius:8px;flex:1 1 220px;overflow-wrap:anywhere}
+.head .btn.sm{margin-left:auto}
+footer .wrap{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:space-between;border-top:1px solid var(--line);padding-top:16px}
+@media(max-width:700px){.hacts .btn.ghost{display:none}.hacts{margin-top:10px}.eyebrow{font-size:13px;margin-bottom:4px}}
+button.pri2{background:var(--lake);color:#fff;border-color:var(--lake)}
+#pprev{display:block;max-width:min(420px,100%);border-radius:12px;box-shadow:0 8px 24px #0002;margin:14px 0}
+.ggrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:12px}
+.ggrid select{width:100%}
+@media print{body.pgen #v-imprimir{display:none!important}body.pgen #v-generar{display:block!important;padding:0}body.pgen #v-generar>.wrap>*:not(#gsheet){display:none!important}body.pgen #gsheet{border:0;padding:0;max-width:none}}
+.sharebar{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
+.sharebar button.wa{background:#1f8f4e;border-color:#1f8f4e;color:#fff}
+.gpanel{border:1px solid var(--line);border-radius:12px;padding:4px 14px 12px;margin-bottom:12px}
+.gpanel summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;gap:8px}
+.gpanel td{padding:6px;vertical-align:middle}.gpanel input[type=checkbox]{width:22px;height:22px;accent-color:#0b4f6c}
+.alist{list-style:none;margin:10px 0 0;padding:0}.alist li{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+#avis .dlg{max-height:85vh;overflow:auto}
+.avday{border-top:1px solid var(--line);padding:10px 0}.avday h4{margin:0 0 6px;font-size:16px}
+.avrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:4px 0}.avrow .who{flex:1 1 180px}.avrow .who small{display:block;color:var(--mute)}
+.avrow label{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mute)}
+.brand{display:flex;align-items:center;gap:18px}.brand .logo{width:clamp(56px,7vw,84px);height:auto;flex:none;border-radius:22%;box-shadow:0 6px 18px #0004;outline:2px solid #ffffff2e}
+.brand .eyebrow{margin-bottom:4px}.brand h1{font-size:clamp(26px,3.2vw,38px)}
+@media(max-width:700px){.brand{gap:12px}.brand .logo{width:52px}}
+</style>
+<script>window.__err=function(m){try{var s=document.getElementById('srcinfo');if(s){s.textContent='Error: '+m;s.style.color='#ffd2c2'}}catch(_){}};window.addEventListener('error',function(e){window.__err((e.message||'desconocido')+' (línea '+(e.lineno||'?')+')')});window.addEventListener('unhandledrejection',function(e){window.__err(String(e.reason&&e.reason.message||e.reason))});</script>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19V5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/></symbol>
+<symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 7h13l-4-4M17 17H4l4 4"/></symbol>
+<symbol id="i-house" viewBox="0 0 24 24"><path d="M4 21V10l8-6 8 6v11h-5v-6h-6v6z"/></symbol>
+<symbol id="i-group" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M2 20c.8-3.5 3.5-5 7-5s6.2 1.5 7 5M15 14.5c3 0 5.5 1.5 6 4.5"/></symbol>
+<symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></symbol>
+<symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 20l1.4-4.2A8 8 0 1112 20a8 8 0 01-3.8-1z"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 17v-6a6 6 0 0112 0v6l2 2H4z"/><path d="M10 21h4"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"/></symbol>
+<symbol id="i-dots" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="12" cy="19" r="1.4"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 10-2.3 5.7"/><path d="M20 4v7h-7"/></symbol>
+<symbol id="i-gen" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/></symbol>
+<symbol id="i-pdf" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9 14h6M9 17h4"/></symbol>
+<symbol id="i-out" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+</defs></svg>
+<header class="band hero"><div class="wrap herogrid">
+  <div>
+    <div class="brand"><svg class="logo" viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="lg-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#11648a"/><stop offset="1" stop-color="#0b4f6c"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#lg-bg)"/><path d="M0 360 C120 330 200 395 300 372 C380 354 440 330 512 344 L512 400 C512 461 461 512 400 512 L112 512 C51 512 0 461 0 400 Z" fill="#0f7c8c" opacity=".55"/><g fill="none" stroke="#ff8a6b" stroke-width="18" stroke-linecap="round"><path d="M330 118 a70 70 0 0 1 0 92"/><path d="M368 88 a115 115 0 0 1 0 152"/></g><rect x="236" y="104" width="44" height="92" rx="22" fill="#fff"/><path d="M258 196 v38" stroke="#fff" stroke-width="12" stroke-linecap="round"/><path d="M148 250 h220 l-22 40 h-176 z" fill="#fff"/><path d="M176 290 h160 l-16 150 h-128 z" fill="#fff"/><rect x="200" y="318" width="112" height="10" rx="5" fill="#0b4f6c" opacity=".35"/><rect x="160" y="436" width="192" height="22" rx="11" fill="#fff"/></svg><div><p class="eyebrow" id="eyebrow"></p>
+    <h1>Programa de discursos públicos</h1></div></div>
+    <p class="sub" id="info"></p>
+    <p class="sub" id="today"></p>
+    <div class="hacts"><button type="button" class="pri" id="binst"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg>Instalar en el teléfono</button><a class="btn ghost" id="bedit" href="#" target="_blank" rel="noopener" hidden><svg class="ic" aria-hidden="true"><use href="#i-edit"/></svg>Editar programa</a></div>
+    <div class="srcbar"><span id="srcinfo" role="status">Cargando datos…</span><button type="button" id="reload" hidden><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg>Actualizar</button><span class="fz" role="group" aria-label="Tamaño de letra"><button type="button" id="fzm" aria-label="Letra más pequeña">A−</button><button type="button" id="fzp" aria-label="Letra más grande">A+</button></span></div>
+    <div class="next" id="next"></div>
+  </div>
+  <div>
+    <p class="sub" style="margin:0 0 10px;font-weight:600">Próximas fechas</p>
+    <ul class="agenda" id="agenda"></ul>
+  </div>
+</div></header>
+
+<nav class="tabs" aria-label="Secciones"><div class="wrap" id="tabs">
+  <a href="#resumen"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg>Resumen</a><a href="#por-cubrir"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg>Por cubrir <span class="bd" id="bd-cubrir" hidden></span></a><a href="#programa"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg>Programa</a><a href="#oradores"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>Oradores</a><a href="#temas"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg>Temas</a><a href="#intercambios"><svg class="ic" aria-hidden="true"><use href="#i-swap"/></svg>Intercambios</a><a href="#anfitriones"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg>Anfitriones</a><a href="#grupos"><svg class="ic" aria-hidden="true"><use href="#i-group"/></svg>Grupos</a><a href="#generar"><svg class="ic" aria-hidden="true"><use href="#i-gen"/></svg>Generar programa</a><a href="#imprimir"><svg class="ic" aria-hidden="true"><use href="#i-print"/></svg>Imprimir</a><div class="gs" role="search"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><input id="gq" type="search" placeholder="Buscar nombre, número o congregación" aria-label="Buscar en todo el programa" autocomplete="off"><div id="gres" hidden></div></div>
+</div></nav>
+
+<main id="main">
+<section class="view band" id="v-resumen"><div class="wrap">
+  <div class="kpis" id="kpis"></div>
+  <div class="cols">
+    <div>
+      <h2>Discursos por mes</h2>
+      <div class="legend"><span><i class="sw L"></i>En casa</span><span><i class="sw S"></i>Salidas</span><span><i class="sw E"></i>Eventos</span><span class="pend">● Pendientes</span></div>
+      <div id="months"></div>
+      <h2 style="margin-top:32px">Congregaciones con las que tratamos</h2>
+      <p class="note" style="margin-top:-8px">Visitas de sus oradores · salidas de los nuestros, en todo el programa.</p>
+      <div id="congs"></div>
+    </div>
+    <div><h2>Para atender</h2><ul class="alerts" id="alerts"></ul></div>
+  </div>
+</div></section>
+
+<section class="view band" id="v-por-cubrir"><div class="wrap">
+  <h2>Fechas por cubrir</h2>
+  <p class="note" style="margin-top:-8px">Para cada fecha sin orador o sin tema: el intercambio de ese mes, nuestros oradores que llevan más tiempo sin discurso y bosquejos disponibles que ellos tienen.</p>
+  <div id="slots"></div>
+  <h2 style="margin-top:32px">Seguimiento de las próximas 4 semanas</h2>
+  <table class="stack" id="follow"><thead><tr><th>Fecha</th><th>Orador</th><th>Tipo</th><th>Confirmado</th><th>Recordatorio</th><th>Anfitrión</th><th></th></tr></thead><tbody></tbody></table>
+</div></section>
+
+<section class="view band" id="v-programa"><div class="wrap">
+  <div class="filters">
+    <label class="f">Año<select id="fy"></select></label>
+    <label class="f">Mes<select id="fm"></select></label>
+    <label class="f">Tipo<select id="ft"><option>Todos</option><option>Local</option><option>Saliente</option><option>Evento</option></select></label>
+    <label class="f">Orador<select id="fo"></select></label>
+    <label class="f">Estado<select id="fe"><option>Todos</option><option>Confirmado</option><option>Por confirmar</option><option>Pendiente</option><option>Evento</option></select></label>
+    <label class="f" style="flex:1 1 180px">Buscar<input id="fq" type="search" placeholder="Tema, orador, congregación…"></label>
+    <button id="reset" type="button">Quitar filtros</button>
+  </div>
+  <div class="head"><div class="seg" role="group" aria-label="Vista"><button type="button" id="vl" aria-pressed="true">Lista</button><button type="button" id="vc" aria-pressed="false">Calendario</button></div><span class="count" id="cnt"></span><a class="btn sm" id="bedit2" href="#" target="_blank" rel="noopener" hidden><svg class="ic" aria-hidden="true"><use href="#i-edit"/></svg>Editar en la hoja</a></div>
+  <div id="listv"><table class="stack" id="prog"><thead><tr><th>Fecha</th><th>Hora</th><th>Tipo</th><th class="num">Núm.</th><th>Tema</th><th>Orador</th><th>Congregación</th><th>Estado</th><th></th></tr></thead><tbody></tbody></table></div>
+  <div id="calv" hidden>
+    <div class="head"><button type="button" id="cp">‹ Anterior</button><h3 id="cm" style="text-transform:capitalize"></h3><button type="button" id="cn">Siguiente ›</button></div>
+    <div class="cal" id="cal"></div>
+  </div>
+</div></section>
+
+<section class="view band" id="v-oradores"><div class="wrap">
+  <div class="head"><h2>Oradores de la congregación</h2><label class="f">Ordenar<select id="os"><option value="idle">Más tiempo sin discurso</option><option value="n">Por nombre</option><option value="s">Más salidas próximas</option><option value="k">Más bosquejos</option></select></label></div>
+  <div class="cols3" id="spk"></div>
+  <h2 style="margin-top:40px">Oradores visitantes</h2>
+  <table class="stack" id="vis"><thead><tr><th>Fecha</th><th>Orador</th><th>Viene de</th><th class="num">Núm.</th><th>Tema</th><th>Anfitrión</th></tr></thead><tbody></tbody></table>
+</div></section>
+
+<section class="view band" id="v-temas"><div class="wrap">
+  <div class="kpis" id="tk"></div>
+  <div class="cols">
+    <div><h2>Discursos dados por mes</h2><p class="note" style="margin-top:-8px">Cronograma 2024–2026 más los discursos en casa ya dados del programa (se suma solo).</p><div class="heat" id="heat"></div></div>
+    <div><h2>Consultar un tema</h2><div class="card"><label class="f">Número de bosquejo<input id="qn" type="number" inputmode="numeric" min="1" value="26" style="max-width:160px"></label><div id="qr"></div></div></div>
+  </div>
+  <h2 style="margin-top:36px">Todos los bosquejos</h2>
+  <div class="filters">
+    <label class="f">Estado<select id="ts"><option>Todos</option><option>Disponible</option><option>Reciente</option><option>Programado</option></select></label>
+    <label class="f">Con orador local<select id="tw"><option>Todos</option><option value="si">Sí, alguien lo tiene</option><option value="no">Nadie lo tiene</option></select></label>
+    <label class="f" style="flex:1 1 200px">Buscar<input id="tq" type="search" placeholder="Número o palabra del tema"></label>
+  </div>
+  <p class="count" id="tc"></p>
+  <table class="stack" id="tlist"><thead><tr><th class="num">Núm.</th><th>Tema</th><th>Estado</th><th>Última vez</th><th class="num">Veces</th><th>Lo tienen</th></tr></thead><tbody></tbody></table>
+</div></section>
+
+<section class="view band" id="v-intercambios"><div class="wrap">
+  <h2>Intercambios de oradores</h2>
+  <p class="note" style="margin-top:-8px">Gris = mes de El Río Panajachel · borde coral = mes actual.</p>
+  <div id="xch"></div>
+</div></section>
+
+<section class="view band" id="v-anfitriones"><div class="wrap">
+  <ul class="alerts"><li><b id="aviso"></b><span id="avisoplus"></span></li></ul>
+  <h2 style="margin-top:22px">Visitantes próximos</h2>
+  <table class="stack" id="vnext"><thead><tr><th>Fecha</th><th>Visitante</th><th>Avisar antes del</th><th>Anfitrión</th><th>Sugerencia por rotación</th></tr></thead><tbody></tbody></table>
+  <div class="head" style="margin-top:28px"><h2>Familias anfitrionas</h2>
+    <div class="seg" role="group" aria-label="Necesito" id="need"><button type="button" data-k="cena" aria-pressed="false">Cena</button><button type="button" data-k="dormir" aria-pressed="false">Dormir</button><button type="button" data-k="desayuno" aria-pressed="false">Desayuno</button><button type="button" data-k="estac" aria-pressed="false">Estacionamiento</button></div></div>
+  <p class="count" id="ac"></p>
+  <div class="cols3" id="anf"></div>
+</div></section>
+
+<section class="view band" id="v-grupos"><div class="wrap"><h2>Grupos de servicio</h2><div class="cols3" id="grp"></div></div></section>
+
+<section class="view band" id="v-generar"><div class="wrap">
+  <h2>Generar programa de discursos públicos</h2>
+  <p class="note" style="margin-top:-8px">El orador y el tema vienen de la hoja. Presidente, lector y hospitalidad se sugieren de forma equilibrada según los programas anteriores: le toca a quien menos veces lo ha hecho en los últimos 12 meses, sin repetir seguido, y nunca al orador ni a quien sale fuera ese fin de semana. Puede cambiar cualquier nombre.</p>
+  <div class="filters noprint">
+    <label class="f">Mes<select id="gm"></select></label>
+    <button type="button" id="gsug"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg>Sugerir asignaciones</button>
+    <button type="button" class="pri2" id="gsave" hidden><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Guardar programa</button>
+    <button type="button" id="gavis"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg>Avisar a los asignados</button>
+    <span class="note" id="gstate"></span>
+  </div>
+  <p style="margin:0 0 4px;font-weight:700">Compartir el programa del mes</p>
+  <div class="sharebar noprint" role="group" aria-label="Compartir o descargar">
+    <button type="button" class="wa" data-sh="g:wa"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>Enviar por WhatsApp</button>
+    <button type="button" data-sh="g:share"><svg class="ic" aria-hidden="true"><use href="#i-share"/></svg>Compartir imagen</button>
+    <button type="button" data-sh="g:png"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg>Descargar imagen</button>
+    <button type="button" data-sh="g:pdf"><svg class="ic" aria-hidden="true"><use href="#i-pdf"/></svg>Descargar PDF</button>
+    <button type="button" data-sh="g:copy"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>Copiar texto</button>
+    <button type="button" data-sh="g:print"><svg class="ic" aria-hidden="true"><use href="#i-print"/></svg>Imprimir</button>
+  </div>
+  <div class="cols">
+    <div id="glist"></div>
+    <div>
+      <details class="gpanel" id="groles"><summary><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>Quién puede ser presidente o lector</summary>
+        <p class="note" style="margin:6px 0 8px">Marque quién participa en cada papel. Para agregar a un hermano nuevo, escriba su nombre abajo.</p>
+        <table><thead><tr><th>Hermano</th><th class="num">Presidente</th><th class="num">Lector</th></tr></thead><tbody id="groleb"></tbody></table>
+        <div class="seg" style="margin-top:10px"><input id="gnew" placeholder="Nombre del hermano" aria-label="Nombre del hermano nuevo" style="flex:1 1 160px"><button type="button" id="gadd">Agregar</button></div>
+        <div class="seg" style="margin-top:10px"><button type="button" class="pri2" id="grsave"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Guardar lista</button><span class="note" id="grmsg" style="align-self:center"></span></div>
+      </details>
+      <details class="gpanel" id="gausp"><summary><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg>Fechas en que un hermano no está</summary>
+        <p class="note" style="margin:6px 0 8px">Vacaciones, viajes o enfermedad. En esas fechas no se le asigna nada.</p>
+        <div class="ggrid" style="margin-top:0"><label class="f">Hermano<select id="gan"></select></label><label class="f">Desde<input type="date" id="gad"></label><label class="f">Hasta<input type="date" id="gah"></label><label class="f">Nota<input id="gant" placeholder="Opcional"></label></div>
+        <div class="seg" style="margin-top:10px"><button type="button" class="pri2" id="gaadd"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Agregar ausencia</button><span class="note" id="gamsg" style="align-self:center"></span></div>
+        <ul id="galist" class="alist"></ul>
+      </details>
+      <h3 style="margin:18px 0 6px">Participación (últimos 12 meses)</h3>
+      <p class="note" style="margin:0 0 8px">Incluye este mes. Sirve para ver que esté equilibrado.</p>
+      <table id="gbal"><thead><tr><th>Hermano</th><th class="num">Pres.</th><th class="num">Lector</th><th>Total</th><th class="num">Este mes</th></tr></thead><tbody></tbody></table>
+    </div>
+  </div>
+
+  <h3 style="margin:28px 0 8px">Vista previa</h3>
+  <img id="gprev" alt="Imagen del programa" hidden style="display:block;max-width:min(420px,100%);border-radius:12px;box-shadow:0 8px 24px #0002;margin:0 0 14px">
+  <div class="sheet" id="gsheet"></div>
+</div></section>
+
+<section class="view band" id="v-imprimir"><div class="wrap">
+  <div class="filters noprint">
+    <label class="f">Mes<select id="pm"></select></label>
+    <span class="note" id="pmsg"></span>
+  </div>
+  <div class="sharebar noprint" role="group" aria-label="Compartir o descargar">
+    <button type="button" class="wa" data-sh="p:wa"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>Enviar por WhatsApp</button>
+    <button type="button" data-sh="p:share"><svg class="ic" aria-hidden="true"><use href="#i-share"/></svg>Compartir imagen</button>
+    <button type="button" data-sh="p:png"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg>Descargar imagen</button>
+    <button type="button" data-sh="p:pdf"><svg class="ic" aria-hidden="true"><use href="#i-pdf"/></svg>Descargar PDF</button>
+    <button type="button" data-sh="p:copy"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>Copiar texto</button>
+    <button type="button" data-sh="p:print"><svg class="ic" aria-hidden="true"><use href="#i-print"/></svg>Imprimir</button>
+  </div>
+  <img id="pprev" alt="Vista previa de la imagen del programa del mes" hidden>
+  <div class="sheet" id="sheet"></div>
+</div></section>
+</main>
+<footer class="band" style="padding-top:0"><div class="wrap note" id="src"></div></footer>
+<nav class="bnav" aria-label="Secciones principales"><a href="#resumen"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg>Inicio</a><a href="#por-cubrir"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg>Por cubrir<span class="bd" id="bd-cubrir2" hidden></span></a><a href="#programa"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg>Programa</a><a href="#oradores"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>Oradores</a><button type="button" id="bmore" aria-haspopup="dialog"><svg class="ic" aria-hidden="true"><use href="#i-more"/></svg>Más</button></nav>
+<div id="toast" role="status" aria-live="polite"></div>
+<dialog id="more" aria-label="Más secciones"><div class="dlg">
+  <div class="head" style="margin:0"><h3>Más secciones</h3><button type="button" id="mclose">Cerrar</button></div>
+  <div class="grid"><a href="#generar"><svg class="ic" aria-hidden="true"><use href="#i-gen"/></svg>Generar programa</a><a href="#temas"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg>Temas</a><a href="#intercambios"><svg class="ic" aria-hidden="true"><use href="#i-swap"/></svg>Intercambios</a><a href="#anfitriones"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg>Anfitriones</a><a href="#grupos"><svg class="ic" aria-hidden="true"><use href="#i-group"/></svg>Grupos</a><a href="#imprimir"><svg class="ic" aria-hidden="true"><use href="#i-print"/></svg>Imprimir</a></div>
+  <p style="margin:8px 0 4px"><b>Tamaño de letra</b></p><div class="seg"><button type="button" id="fzm2">A− Más pequeña</button><button type="button" id="fzp2">A+ Más grande</button></div>
+  <div class="seg" style="margin-top:16px"><button type="button" class="pri" id="binst2"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg>Instalar en el teléfono</button><a class="btn" id="bedit3" href="#" target="_blank" rel="noopener" hidden><svg class="ic" aria-hidden="true"><use href="#i-edit"/></svg>Editar programa</a></div>
+</div></dialog>
+
+<dialog id="inst" aria-labelledby="ititle"><div class="dlg">
+  <div class="head" style="margin:0"><h3 id="ititle">Instalar en el teléfono</h3><button type="button" id="iclose">Cerrar</button></div>
+  <p class="note" style="margin:6px 0 12px">Queda un ícono en la pantalla de inicio y se abre con un toque, como cualquier app.</p>
+  <div class="seg" role="tablist" aria-label="Tipo de teléfono" id="itabs"><button type="button" data-os="android" aria-pressed="false">Android</button><button type="button" data-os="ios" aria-pressed="false">iPhone</button><button type="button" data-os="pc" aria-pressed="false">Computadora</button></div>
+  <ol class="isteps" id="isteps"></ol>
+  <div class="ilink"><span class="note">Enlace del dashboard:</span><code id="iurl"></code><button type="button" class="sm" id="icopy">Copiar enlace</button></div>
+  <p class="note" id="imsg" style="margin:6px 0 0"></p>
+</div></dialog>
+
+<dialog id="avis" aria-labelledby="avtitle"><div class="dlg">
+  <div class="head" style="margin:0"><h3 id="avtitle">Avisar a los asignados</h3><button type="button" id="avclose">Cerrar</button></div>
+  <p class="note" style="margin:6px 0 10px">Toque <b>WhatsApp</b> junto a cada nombre: se abre el chat con el mensaje listo. Marque los que ya avisó.</p>
+  <div id="avlist"></div>
+</div></dialog>
+
+<dialog id="dlg"><div class="dlg">
+  <h3 id="dt">Mensaje</h3><p class="note" id="dto" style="margin:4px 0 0"></p>
+  <div id="dsel" class="seg" style="margin-top:10px"></div>
+  <textarea id="dtx" aria-label="Texto del mensaje"></textarea>
+  <div class="row" id="dmark" hidden style="justify-content:flex-start;margin-bottom:8px;align-items:end"><button type="button" class="sm" id="mrec">Marcar recordatorio enviado</button><button type="button" class="sm" id="mconf">Marcar confirmado</button><label class="f" id="manfw">Anfitrión<select id="manf"></select></label></div>
+  <div class="row"><span class="note" id="dmsg" style="margin-right:auto;align-self:center"></span><button type="button" id="dcopy">Copiar</button><a class="btn wa" id="dwa" href="#" target="_blank" rel="noopener">Abrir WhatsApp</a><button type="button" id="dclose">Cerrar</button></div>
+</div></dialog>
+
+<script>
+try{
+const EMBED = null;
+const MES=["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const pd=s=>{if(!s)return null;const m=String(s).match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return new Date(+m[1],m[2]-1,+m[3]);const n=String(s).match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);return n?new Date(+n[3],n[2]-1,+n[1]):null};
+const now=new Date();const TODAY=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+const fmt=(d,o)=>d.toLocaleDateString('es-GT',o);
+const fd=d=>d?fmt(d,{weekday:'short',day:'numeric',month:'short',year:'2-digit'}):'';
+const fl=d=>fmt(d,{weekday:'long',day:'numeric',month:'long'});
+const norm=s=>String(s??'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ').trim();
+const days=(a,b)=>Math.round((b-a)/864e5);
+const yes=v=>/^s[ií]/i.test(String(v??'').trim());
+const isHome=c=>norm(c).startsWith('el rio');
+const tipoTxt=t=>t==='Local'?'En casa':t;
+const GAS=typeof google!=='undefined'&&google.script&&google.script.run;
+let M=null,P=[],calM=new Date(TODAY.getFullYear(),TODAY.getMonth(),1),view='list';
+
+/* ---------- DATOS ---------- */
+function model(raw){
+  const cfg={};(raw.Config||[]).forEach(r=>cfg[r['Clave']]=r['Valor']);
+  const P=(raw.Programa||[]).map(r=>{const d=pd(r['Fecha']);if(!d)return null;
+    const t=['Local','Saliente','Evento'].find(x=>norm(x)===norm(r['Tipo']))||'Local';
+    const o=String(r['Orador']||'').trim(),tema=String(r['Tema']||'').trim(),conf=yes(r['Confirmado por orador']);
+    const e=t==='Evento'?'Evento':(!o||!tema)?'Pendiente':conf?'Confirmado':'Por confirmar';
+    const n=parseInt(r['Núm.'],10);
+    return{d,h:String(r['Hora']||''),t,n:isNaN(n)?null:n,tema,o,lugar:String(r['Congregación (lugar)']||''),orig:String(r['Cong. del orador']||''),notas:String(r['Notas']||''),
+      conf,fconf:pd(r['Fecha confirmación']),anf:String(r['Anfitrión']||'').trim(),rec:pd(r['Recordatorio enviado']),e,y:String(d.getFullYear()),m:MES[d.getMonth()]}}).filter(Boolean).sort((a,b)=>a.d-b.d);
+  const SP=(raw.Oradores||[]).filter(r=>r['Orador']).map(r=>({o:String(r['Orador']).trim(),p:r['Privilegio']||'',tel:String(r['Teléfono']||''),disp:!/^no/i.test(String(r['Disponible']||'')),notas:r['Notas']||''}));
+  const BQ=(raw.Bosquejos||[]).filter(r=>r['Orador']&&r['Núm.']).map(r=>({o:String(r['Orador']).trim(),n:parseInt(r['Núm.'],10),tema:String(r['Tema']||'')}));
+  const T=(raw.Temas||[]).filter(r=>r['Núm.']).map(r=>[parseInt(r['Núm.'],10),String(r['Tema']||'')]);
+  const H=(raw.Historial||[]).map(r=>[parseInt(r['Núm.'],10),pd(r['Fecha'])]).filter(x=>x[1]);
+  const X=(raw.Intercambios||[]).filter(r=>r['Año']&&r['Mes']).map(r=>({y:parseInt(r['Año'],10),m:String(r['Mes']),mi:MES.findIndex(x=>norm(x)===norm(r['Mes'])),cong:String(r['Congregación']||''),coord:String(r['Coordinador']||''),tel:String(r['Teléfono']||''),frec:r['Frecuencia']||'',obs:r['Observaciones']||'',sem:r['Semana']||'',conf:pd(r['Confirmado el'])}));
+  const CG=(raw.Congregaciones||[]).filter(r=>r['Congregación']).map(r=>({c:String(r['Congregación']),coord:String(r['Coordinador']||''),tel:String(r['Teléfono']||'')}));
+  const A=(raw.Anfitriones||[]).filter(r=>r['Familia']).map(r=>({fam:String(r['Familia']).trim(),cant:String(r['Cantidad']??''),cena:yes(r['Cena']),dormir:yes(r['Dormir']),desayuno:yes(r['Desayuno']),
+    frec:r['Frecuencia']||'',cada:parseInt(r['Cada (meses)'],10)||0,estac:String(r['Estacionamiento']||''),disp:!/^no/i.test(String(r['Disponible']||'')),notas:r['Notas']||''}));
+  const G=(raw.Grupos||[]).filter(r=>r['Grupo']).map(r=>({n:r['Núm.'],g:r['Grupo'],sup:r['Superintendente']||'',aux:[r['Auxiliar 1'],r['Auxiliar 2']].filter(Boolean)}));
+  return{cfg,P,SP,BQ,T,H,X,CG,A,G,gen:raw._generado,raw};
+}
+function fetchData(){
+  if(GAS)return new Promise((res,rej)=>google.script.run.withSuccessHandler(s=>res(JSON.parse(s))).withFailureHandler(rej).getData());
+  if(!EMBED)return Promise.reject(new Error('este archivo solo funciona dentro de Google Apps Script. Abra el enlace que termina en /exec.'));
+  return Promise.resolve(EMBED);
+}
+async function boot(){
+  $('srcinfo').textContent='Cargando datos…';$('main').setAttribute('aria-busy','true');
+  if(!M){$('next').innerHTML='<div class="sk" style="height:18px;width:60%"></div><div class="sk" style="height:34px;width:80%;margin:12px 0"></div><div class="sk" style="height:18px"></div>';
+    $('agenda').innerHTML=Array(4).fill('<li><div class="sk" style="height:40px"></div><div class="sk" style="height:40px"></div></li>').join('');
+    $('kpis').innerHTML=Array(8).fill('<div class="kpi sk" style="height:96px"></div>').join('');$('alerts').innerHTML='<li class="info sk" style="height:120px;border:0"></li>'}
+  try{const raw=await fetchData();M=model(raw);P=M.P;
+    $('srcinfo').textContent=GAS?'En vivo desde Google Sheets · '+new Date().toLocaleTimeString('es-GT',{hour:'2-digit',minute:'2-digit'}):'Copia fija de los datos del '+fd(pd(M.gen))+'. La versión en vivo es la de Google Sheets.';
+    $('reload').hidden=!GAS;init();all();$('main').removeAttribute('aria-busy');
+  }catch(e){$('srcinfo').textContent='No se pudieron leer los datos: '+(e&&e.message||e)}
+}
+
+/* ---------- AYUDAS ---------- */
+const spk=n=>M.SP.find(s=>norm(s.o)===norm(n));
+const cgOf=c=>M.CG.find(x=>norm(x.c)===norm(c));
+const ic=n=>`<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const tag=r=>`<span class="tag t-${esc(r.t)}">${ic(r.t==='Local'?'home':r.t==='Saliente'?'out':'cal')}${esc(tipoTxt(r.t))}</span>`;
+const st=e=>`<span class="tag t-${esc(e.replace(/\s/g,''))}">${ic(e==='Pendiente'?'alert':e==='Confirmado'?'check':'bell')}${esc(e)}</span>`;
+const cap=s=>s?s.charAt(0).toUpperCase()+s.slice(1):s;
+const slug=s=>norm(s).replace(/[^a-z0-9]+/g,'-');
+const waLink=m=>'https:'+'/'+'/wa.me/'+(waNum(m.tel)||'')+'?text='+encodeURIComponent(m.text);
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast.k);toast.k=setTimeout(()=>t.classList.remove('show'),3500)}
+function actions(r){if(!r.o||r.t==='Evento'||r.d<TODAY)return '';const i=P.indexOf(r),m=messages(r)[0];let h='';
+  if(m)h+=`<a class="btn sm wa" href="${esc(waLink(m))}" target="_blank" rel="noopener">${ic('chat')}WhatsApp</a>`;
+  if(GAS){h+=r.conf?`<span class="ok">${ic('check')} Confirmado</span>`:`<button type="button" class="sm" data-act="confirmado" data-i="${i}">${ic('check')}Confirmar</button>`;
+    h+=r.rec?`<span class="note">${ic('bell')} Recordado ${esc(fmt(r.rec,{day:'numeric',month:'short'}))}</span>`:`<button type="button" class="sm" data-act="recordatorio" data-i="${i}">${ic('bell')}Recordatorio</button>`}
+  return `<div class="acts">${h}<button type="button" class="sm" data-msg="${i}">Más…</button></div>`}
+const detail=r=>`${r.n?esc(r.n)+' · ':''}${esc(r.tema||'Sin tema')}`;
+const isZoom=r=>/zoom/i.test(r.tema+' '+r.notas);
+const needsHost=r=>r.t==='Local'&&r.o&&r.orig&&!isHome(r.orig)&&!isZoom(r);
+const hora=r=>r.h&&r.h!=='Por confirmar'?r.h:(r.t==='Local'?(M.cfg['Hora del discurso en casa']||''):'');
+function waNum(tel){let d=String(tel||'').replace(/\D/g,'');if(!d)return'';if(d.length<=8)d=String(M.cfg['Código de país WhatsApp']||'502')+d;return d}
+function fill(id,opts){const s=$(id),v=s.value;s.innerHTML=opts.map(o=>`<option>${esc(o)}</option>`).join('');if(opts.includes(v))s.value=v}
+function lastTalk(n){const l=P.filter(r=>norm(r.o)===norm(n)&&r.d<TODAY&&r.t!=='Evento').pop();return l?l.d:null}
+
+/* ---------- MENSAJES ---------- */
+function messages(r){
+  const C=M.cfg,cong=C['Congregación']||'la congregación',out=[];const h=hora(r);
+  if(r.t==='Local'&&r.o){const mine=spk(r.o);
+    const tel=mine?mine.tel:'';const c=cgOf(r.orig);
+    out.push({k:'Al orador',to:r.o+(tel?' · '+tel:''),tel,text:mine?
+      `Saludos, hermano ${r.o}. Le recordamos su discurso público${r.n?' núm. '+r.n:''}${r.tema?', «'+r.tema+'»':''}, el ${fl(r.d)}${h?' a las '+h:''} aquí en nuestra congregación. ¿Nos confirma por favor? ¡Gracias!`:
+      (isZoom(r)?`Saludos, hermano ${r.o}. Le escribimos de la ${cong} para confirmar su discurso público por Zoom${r.n?' núm. '+r.n:''}${r.tema?', «'+r.tema.replace(/\s*\(por zoom\)/i,'')+'»':''}, el ${fl(r.d)}${h?' a las '+h:''}. Le enviaremos los datos de conexión. ¿Nos confirma por favor? ¡Gracias!`:`Saludos, hermano ${r.o}. Le escribimos de la ${cong}. Con gusto le esperamos el ${fl(r.d)}${h?' a las '+h:''} para su discurso público${r.n?' núm. '+r.n:''}${r.tema?', «'+r.tema+'»':''}. Dirección: ${C['Dirección']||''}. ¿Nos confirma por favor? Si necesita hospedaje o alimentos, avísenos con tiempo. ¡Gracias!`)});
+    if(!mine&&c&&c.coord)out.push({k:'Al coordinador',to:c.coord+(c.tel?' · '+c.tel:''),tel:c.tel,text:`Saludos, hermano ${c.coord}. Le escribimos de la ${cong} para confirmar que el hermano ${r.o} nos visita el ${fl(r.d)}${h?' a las '+h:''}${r.n?' con el discurso núm. '+r.n:''}. ¡Muchas gracias por su apoyo!`});
+    if(r.anf)out.push({k:'Al anfitrión',to:'Familia '+r.anf,tel:'',text:`Saludos, familia ${r.anf}. El ${fl(r.d)} nos visita el hermano ${r.o}${r.orig?' de '+r.orig:''} para el discurso público. ¿Podrían recibirlo como acordamos? Les avisaremos la hora de llegada. ¡Gracias por su hospitalidad!`});
+  }
+  if(r.t==='Saliente'&&r.o){const mine=spk(r.o),c=cgOf(r.lugar);
+    out.push({k:'Al orador',to:r.o+(mine&&mine.tel?' · '+mine.tel:''),tel:mine?mine.tel:'',text:`Saludos, hermano ${r.o}. Le recordamos su discurso público${r.n?' núm. '+r.n:''}${r.tema?', «'+r.tema+'»':''} en la congregación ${r.lugar}, el ${fl(r.d)}${h?' a las '+h:', la hora está por confirmar'}.${c&&c.coord?' Coordinador allá: '+c.coord+(c.tel?' ('+c.tel+')':'')+'.':''} ¡Gracias por su apoyo!`});
+    if(c&&c.coord)out.push({k:'Al coordinador',to:c.coord+(c.tel?' · '+c.tel:''),tel:c.tel,text:`Saludos, hermano ${c.coord}. Le escribimos de la ${cong}. El ${fl(r.d)} les visitará el hermano ${r.o}${r.n?' con el discurso núm. '+r.n:''}${r.tema?', «'+r.tema+'»':''}. ${h?'Entendemos que la reunión es a las '+h+'.':'¿Nos confirma la hora de la reunión, por favor?'} ¡Gracias!`});
+  }
+  return out;
+}
+function askMessage(x){const C=M.cfg;const c=x.cg;
+  return [{k:'Pedir orador',to:c.coord+(c.tel?' · '+c.tel:''),tel:c.tel,text:`Saludos, hermano ${c.coord}. Le escribimos de la ${C['Congregación']||''}. Para el intercambio de ${x.mes}, ¿nos podría enviar un orador para el ${fl(x.d)}${C['Hora del discurso en casa']?' a las '+C['Hora del discurso en casa']:''}? Con gusto también enviamos uno de los nuestros a su congregación. ¡Gracias!`}]}
+let DL=[],DR=null;
+function openDlg(list,title,row){DL=list;DR=row||null;$('dmark').hidden=!(GAS&&DR);
+  if(GAS&&DR){const h=needsHost(DR);$('manfw').hidden=!h;if(h){const fams=M.A.filter(a=>a.disp).map(a=>a.fam),sug=suggestHost(DR);$('manf').innerHTML=['',...fams].map(f=>`<option value="${esc(f)}"${norm(f)===norm(DR.anf)?' selected':''}>${f?esc(f)+(sug.includes(f)?' (sugerida)':''):'— sin asignar —'}</option>`).join('')}}$('dt').textContent=title||'Mensaje';
+  $('dsel').innerHTML=list.length>1?list.map((m,i)=>`<button type="button" class="sm" data-i="${i}" aria-pressed="${i===0}">${esc(m.k)}</button>`).join(''):'';
+  pick(0);$('dmsg').textContent='';const d=$('dlg');try{d.showModal()}catch(_){d.setAttribute('open','')}}
+function pick(i){const m=DL[i];$('dto').textContent='Para: '+m.to;$('dtx').value=m.text;upWa(m.tel);
+  [...$('dsel').querySelectorAll('button')].forEach(b=>b.setAttribute('aria-pressed',b.dataset.i==i))}
+function upWa(tel){const n=waNum(tel);$('dwa').href='https:'+'/'+'/wa.me/'+(n||'')+'?text='+encodeURIComponent($('dtx').value)}
+async function copy(text,el){try{await navigator.clipboard.writeText(text);el.textContent='Copiado.';toast('Copiado ✓')}catch(_){el.textContent='No se pudo copiar; selecciónelo y cópielo a mano.'}}
+
+/* ---------- HERO ---------- */
+function hero(){
+  const C=M.cfg;$('eyebrow').textContent=C['Congregación']||'';
+  const sheet=String(C['Hoja']||'');['bedit','bedit2','bedit3'].forEach(id=>{const a=$(id);if(sheet){a.href=sheet;a.hidden=false}else a.hidden=true});
+  $('info').textContent=[C['Dirección'],C['Reuniones']&&'Reuniones: '+C['Reuniones']].filter(Boolean).join(' · ');
+  $('today').textContent='Hoy es '+fmt(TODAY,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const nx=P.find(r=>r.t==='Local'&&r.d>=TODAY);
+  $('next').innerHTML=nx?`<div class="lab">Próximo discurso en casa · ${esc(fl(nx.d))}${hora(nx)?' · '+esc(hora(nx)):''} (${days(TODAY,nx.d)===0?'hoy':'en '+days(TODAY,nx.d)+' días'})</div><div class="big">${esc(nx.o||'Orador por asignar')}</div><div class="t">${detail(nx)}${nx.orig?' — de '+esc(nx.orig):''}${nx.notas?' · '+esc(nx.notas):''}</div><div>${st(nx.e)}${nx.anf?`<span class="tag t-Local">Anfitrión: ${esc(nx.anf)}</span>`:''}</div>${nx.o?`<button type="button" data-msg="${P.indexOf(nx)}">Enviar recordatorio</button>`:''}`:'<div class="lab">No hay discursos en casa programados.</div>';
+  const up=P.filter(r=>r.d>=TODAY&&r!==nx).slice(0,5);
+  $('agenda').innerHTML=up.map(r=>`<li><div class="d">${r.d.getDate()} ${esc(fmt(r.d,{month:'short'}).replace('.',''))}<small>${esc(cap(fmt(r.d,{weekday:'long'})))}${r.h?' · '+esc(r.h):''}</small></div><div>${r.e==='Pendiente'?'<span class="tag t-Pendiente">Pendiente</span>':tag(r)}<span class="who">${esc(r.o||(r.t==='Evento'?'':'Sin orador'))}</span><div class="what">${detail(r)}${r.t==='Saliente'?' — va a '+esc(r.lugar):r.t==='Local'&&r.orig?' — de '+esc(r.orig):''}</div></div></li>`).join('')||'<li><div></div><div>No hay más fechas.</div></li>';
+}
+
+/* ---------- RESUMEN ---------- */
+function resumen(){
+  const c=k=>P.filter(k).length,Co=c(r=>r.e==='Confirmado'),Pc=c(r=>r.e==='Por confirmar'),Pe=c(r=>r.e==='Pendiente');
+  const lastD=P.length?P[P.length-1].d:TODAY;
+  $('kpis').innerHTML=[[P.length,'fechas en el programa'],[c(r=>r.t==='Local'),'discursos en casa'],[c(r=>r.t==='Saliente'),'salidas de nuestros oradores'],[c(r=>r.t==='Evento'),'eventos'],[Pe,'sin orador o tema',Pe>0],[c(r=>r.e==='Por confirmar'&&r.d>=TODAY),'por confirmar (futuras)'],[(Co+Pc+Pe?Math.round(Co/(Co+Pc+Pe)*100):0)+'%','confirmado por el orador'],[esc(fmt(lastD,{month:'short',year:'numeric'}).replace('.','')),'programado hasta']]
+    .map(([v,l,w])=>`<div class="kpi${w?' warn':''}"><b>${v}</b><span>${l}</span></div>`).join('');
+  const mm=new Map();P.forEach(r=>{const k=r.d.getFullYear()*12+r.d.getMonth();const o=mm.get(k)||{L:0,S:0,E:0,P:0};o[r.t[0]]++;if(r.e==='Pendiente')o.P++;mm.set(k,o)});
+  const ks=[...mm.keys()].sort((a,b)=>a-b),mx=Math.max(1,...[...mm.values()].map(o=>o.L+o.S+o.E));
+  $('months').innerHTML=ks.map(k=>{const o=mm.get(k),d=new Date(Math.floor(k/12),k%12,1);
+    return `<div class="mrow"><span>${esc(fmt(d,{month:'short',year:'numeric'}).replace('.',''))}</span><div class="bar" role="img" aria-label="En casa ${o.L}, salidas ${o.S}, eventos ${o.E}" title="En casa ${o.L} · Salidas ${o.S} · Eventos ${o.E}"><i class="L" style="width:${o.L/mx*100}%">${o.L||''}</i><i class="S" style="width:${o.S/mx*100}%">${o.S||''}</i><i class="E" style="width:${o.E/mx*100}%">${o.E||''}</i></div><span class="n">${o.L+o.S+o.E}${o.P?` <span class="pend">●${o.P}</span>`:''}</span></div>`}).join('');
+  const cg=new Map();P.forEach(r=>{if(r.t==='Evento')return;const name=r.t==='Local'?r.orig:r.lugar;if(!name||isHome(name))return;const k=norm(name);const o=cg.get(k)||{n:name,v:0,s:0};r.t==='Local'?o.v++:o.s++;cg.set(k,o)});
+  const cl=[...cg.values()].sort((a,b)=>(b.v+b.s)-(a.v+a.s)),cm=Math.max(1,...cl.map(o=>o.v+o.s));
+  $('congs').innerHTML=cl.map(o=>`<div class="mrow" style="grid-template-columns:11em minmax(0,1fr) 5.5em"><span>${esc(o.n)}</span><div class="bar" role="img" aria-label="${o.v} visitas, ${o.s} salidas"><i class="L" style="width:${o.v/cm*100}%">${o.v||''}</i><i class="S" style="width:${o.s/cm*100}%">${o.s||''}</i></div><span class="n">${o.v} · ${o.s}</span></div>`).join('');
+  const al=[],aviso=Number(M.cfg['Aviso hospitalidad (días)'])||21,j=a=>a.join(' · ');
+  const soon=P.filter(r=>r.e==='Pendiente'&&r.d>=TODAY&&days(TODAY,r.d)<=56);
+  if(soon.length)al.push(['',`${soon.length} fecha(s) sin cubrir en las próximas 8 semanas`,soon.map(r=>[fd(r.d)+(r.o?' ('+r.o+', falta tema)':''),P.indexOf(r)]),'#por-cubrir']);
+  const later=P.filter(r=>r.e==='Pendiente'&&days(TODAY,r.d)>56);
+  if(later.length)al.push(['info',`${later.length} fechas más adelante sin orador o tema`,later.map(r=>[fd(r.d),P.indexOf(r)]),'#por-cubrir']);
+  const pc=P.filter(r=>r.e==='Por confirmar'&&r.d>=TODAY&&days(TODAY,r.d)<=28);
+  if(pc.length)al.push(['mid',`${pc.length} discurso(s) sin confirmar con el orador en las próximas 4 semanas`,pc.map(r=>[fd(r.d)+' — '+r.o,P.indexOf(r)]),'#por-cubrir']);
+  const rem=P.filter(r=>r.o&&r.t!=='Evento'&&r.d>=TODAY&&days(TODAY,r.d)<=7&&!r.rec);
+  if(rem.length)al.push(['mid',`Recordatorio pendiente esta semana`,rem.map(r=>[fd(r.d)+' — '+r.o,P.indexOf(r)]),'#por-cubrir']);
+  const host=P.filter(r=>needsHost(r)&&!r.anf&&r.d>=TODAY&&days(TODAY,r.d)<=aviso+14);
+  if(host.length)al.push(['',`${host.length} visitante(s) sin anfitrión asignado`,host.map(r=>[fd(r.d)+' — '+r.o+(days(TODAY,r.d)<aviso?' (ya dentro de las 3 semanas)':''),P.indexOf(r)]),'#anfitriones']);
+  const nh=P.filter(r=>r.t==='Saliente'&&r.d>=TODAY&&!hora(r));
+  if(nh.length)al.push(['info',`${nh.length} salida(s) sin hora confirmada`,nh.map(r=>[fd(r.d)+' — '+r.o+' a '+r.lugar,P.indexOf(r)]),'#programa']);
+  const cur=TODAY.getFullYear()*12+TODAY.getMonth(),free=[],x0=Math.max(cur,Math.min(...M.X.map(x=>x.y*12+x.mi)));
+  for(let k=x0;k<cur+12;k++){const y=Math.floor(k/12),m=k%12;if(!M.X.some(x=>x.y===y&&x.mi===m))free.push(MES[m].slice(0,3)+' '+y)}
+  if(free.length&&M.X.some(x=>x.y*12+x.mi>=cur))al.push(['info','Meses sin intercambio reservado (próximos 12)',j(free),'#intercambios']);
+  const xs=M.X.filter(x=>!x.coord&&!isHome(x.cong));if(xs.length)al.push(['info','Intercambios sin coordinador',j(xs.map(x=>x.m+' '+x.y+' — '+x.cong)),'#intercambios']);
+  $('alerts').innerHTML=al.map(([c,t,d,h])=>`<li class="${c}"><b>${esc(t)}</b>${Array.isArray(d)?`<div class="items">${d.map(([l,i])=>`<button type="button" class="jump" data-goto="${i}">${esc(l)}</button>`).join('')}</div>`:esc(d)+` <a href="${h}">Ver</a>`}</li>`).join('')||'<li class="info"><b>Todo al día</b>No hay pendientes cercanos.</li>';
+  const nb=P.filter(r=>r.e==='Pendiente'&&r.d>=TODAY).length;['bd-cubrir','bd-cubrir2'].forEach(id=>{$(id).hidden=!nb;$(id).textContent=nb});
+}
+
+/* ---------- TEMAS (cronograma automático) ---------- */
+let TI=[],HALL=[];
+function temaCalc(){
+  HALL=M.H.slice();
+  P.forEach(r=>{if(r.t==='Local'&&r.n&&r.d<=TODAY&&!HALL.some(([n,d])=>n===r.n&&+d===+r.d))HALL.push([r.n,r.d])});
+  TI=M.T.map(([n,t])=>{const hs=HALL.filter(x=>x[0]===n).map(x=>x[1]);const last=hs.length?new Date(Math.max(...hs)):null;
+    const nx=P.filter(r=>r.t==='Local'&&r.n===n&&r.d>TODAY).map(r=>r.d)[0]||null;
+    const ago=last?(TODAY.getFullYear()-last.getFullYear())*12+TODAY.getMonth()-last.getMonth()-(TODAY.getDate()<last.getDate()?1:0):null;
+    const who=M.BQ.filter(s=>s.n===n&&(spk(s.o)||{disp:true}).disp).map(s=>s.o);
+    return{n,t,last,next:nx,veces:hs.length,st:nx?'Programado':(ago!==null&&ago<12)?'Reciente':'Disponible',who}});
+}
+const TIn=n=>TI.find(t=>t.n===n);
+function temas(){
+  const c=s=>TI.filter(x=>x.st===s).length;
+  $('tk').innerHTML=[[TI.length,'bosquejos en la lista'],[c('Disponible'),'disponibles'],[c('Reciente'),'dados hace menos de 12 meses'],[c('Programado'),'programados'],[TI.filter(x=>!x.veces).length,'sin registro desde 2024'],[TI.filter(x=>x.who.length).length,'los presenta alguien de aquí']]
+    .map(([v,l])=>`<div class="kpi"><b>${v}</b><span>${l}</span></div>`).join('');
+  const ys=[...new Set(HALL.map(x=>x[1].getFullYear()))].sort(),cnt={};HALL.forEach(([,d])=>{const k=d.getFullYear()+'-'+d.getMonth();cnt[k]=(cnt[k]||0)+1});
+  const mx=Math.max(1,...Object.values(cnt));
+  let h='<div></div>'+MES.map(m=>`<div class="h">${m.slice(0,3)}</div>`).join('');
+  ys.forEach(y=>{h+=`<div class="h" style="text-align:left">${y}</div>`;for(let m=0;m<12;m++){const v=cnt[y+'-'+m]||0;const a=v?0.18+0.82*v/mx:0;
+    h+=`<div class="c" style="background:${v?`rgba(15,124,140,${a.toFixed(2)})`:'var(--card)'};color:${a>0.55?'#fff':'var(--ink)'}" title="${MES[m]} ${y}: ${v}">${v||''}</div>`}});
+  $('heat').innerHTML=h;
+  const s=$('ts').value,w=$('tw').value,q=norm($('tq').value);
+  const L=TI.filter(x=>(s==='Todos'||x.st===s)&&(w==='Todos'||(w==='si')===(x.who.length>0))&&(!q||String(x.n)===q||norm(x.t).includes(q)));
+  $('tc').textContent=L.length+' bosquejos';
+  const stl={Disponible:'<span class="tag t-Local">Disponible</span>',Reciente:'<span class="tag t-Evento">Reciente</span>',Programado:'<span class="tag t-Saliente">Programado</span>'};
+  $('tlist').tBodies[0].innerHTML=L.map(x=>`<tr><td class="num">${x.n}</td><td>${esc(x.t)}</td><td>${stl[x.st]}</td><td class="date">${x.next?'Prog. '+esc(fd(x.next)):x.last?esc(fd(x.last)):'—'}</td><td class="num">${x.veces}</td><td>${esc(x.who.join(', '))}</td></tr>`).join('');
+  consulta();
+}
+function consulta(){
+  const qn=Number($('qn').value),x=TIn(qn);
+  if(!x){$('qr').innerHTML='<p class="note">Ese número no está en la lista de bosquejos.</p>';return}
+  const who=M.BQ.filter(s=>s.n===qn),outs=P.filter(r=>r.n===qn);
+  const lab={Disponible:'Disponible',Reciente:'Dado hace menos de 12 meses',Programado:'Programado'}[x.st];
+  $('qr').innerHTML=`<h3 style="margin:12px 0 6px">${esc(x.t)}</h3><p style="margin:0 0 10px"><span class="tag t-${x.st==='Disponible'?'Local':x.st==='Programado'?'Saliente':'Evento'}">${lab}</span> Última vez en casa: <b>${x.last?esc(fd(x.last)):'sin registro'}</b>${x.next?` · Próxima: <b>${esc(fd(x.next))}</b>`:''} · ${x.veces} desde 2024</p>
+  <p class="note" style="margin:0">Lo presentan de la congregación:</p>${who.length?'<ul style="margin:4px 0 10px;padding-left:20px">'+who.map(s=>{const o=spk(s.o)||{};return `<li>${esc(s.o)} <span class="note">· ${esc(o.tel||'')}${o.disp===false?' · no disponible':''}</span></li>`}).join('')+'</ul>':'<p style="margin:4px 0 10px">Nadie lo tiene en su lista.</p>'}
+  ${outs.length?'<p class="note" style="margin:0">En el programa:</p><ul style="margin:4px 0 0;padding-left:20px">'+outs.map(r=>`<li>${esc(fd(r.d))} · ${esc(tipoTxt(r.t))} · ${esc(r.o)}${r.t==='Saliente'?' en '+esc(r.lugar):''}</li>`).join('')+'</ul>':''}`;
+}
+
+/* ---------- POR CUBRIR (sugerencias) ---------- */
+function porCubrir(){
+  const pend=P.filter(r=>r.e==='Pendiente'&&r.d>=TODAY);
+  $('slots').innerHTML=pend.length?pend.map(r=>{
+    const x=M.X.find(x=>x.y===r.d.getFullYear()&&x.mi===r.d.getMonth()&&!isHome(x.cong));
+    const cg=x?(cgOf(x.cong)||{c:x.cong,coord:x.coord,tel:x.tel}):null;if(cg&&!cg.coord&&x){cg.coord=x.coord;cg.tel=x.tel}
+    const dd=days(TODAY,r.d),u=dd<21?1:dd<=56?2:3;
+    let html=`<div class="slot u${u}"><div class="head" style="margin:0"><div><div class="when">${esc(fl(r.d))}</div><div class="urg">${u===1?ic('alert')+' Urgente · ':''}faltan ${dd} días</div><div class="note">${esc(tipoTxt(r.t))}${r.o?' · '+esc(r.o)+' (falta el tema)':' · sin orador'}${r.orig?' · de '+esc(r.orig):''}</div></div><span class="tag t-Pendiente">Pendiente</span></div>`;
+    if(r.o){const opts=TI.filter(t=>t.st==='Disponible').slice(0,8);
+      html+=`<p style="margin:12px 0 0"><b>Temas disponibles para proponerle</b> <span class="note">(no dados en casa en 12 meses y sin fecha)</span></p><div class="sug">${opts.map(t=>`<div><b>${t.n}</b> · ${esc(t.t)}</div>`).join('')}</div>`}
+    else{
+      html+=x?`<p style="margin:12px 0 0"><b>Intercambio de ${esc(MES[r.d.getMonth()])}:</b> ${esc(x.cong)}${cg&&cg.coord?' — '+esc(cg.coord)+(cg.tel?' · '+esc(cg.tel):''):''} ${cg&&cg.coord?`<button type="button" class="sm" data-ask="${P.indexOf(r)}">Pedir orador</button>`:''}</p>`:(M.X.some(x=>x.y===r.d.getFullYear()&&x.mi===r.d.getMonth()&&isHome(x.cong))?`<p class="note" style="margin:12px 0 0">${esc(MES[r.d.getMonth()])} es mes de nuestra congregación (sin intercambio).</p>`:`<p class="note" style="margin:12px 0 0">No hay intercambio reservado para ${esc(MES[r.d.getMonth()])}.</p>`);
+      const cand=M.SP.filter(s=>s.disp&&!P.some(q=>norm(q.o)===norm(s.o)&&Math.abs(days(q.d,r.d))<=14)).map(s=>({s,last:lastTalk(s.o),bq:M.BQ.filter(b=>norm(b.o)===norm(s.o)).map(b=>TIn(b.n)).filter(t=>t&&t.st==='Disponible')}))
+        .filter(c=>c.bq.length).map(c=>({...c,f:P.filter(q=>norm(q.o)===norm(c.s.o)&&q.d>=TODAY).length})).sort((a,b)=>((a.last||0)-(b.last||0))||(a.f-b.f)).slice(0,4);
+      html+=`<p style="margin:12px 0 0"><b>O uno de los nuestros</b> <span class="note">(más tiempo sin discurso, libres ±2 semanas)</span></p><div class="sug">${cand.map(c=>`<div><b>${esc(c.s.o)}</b> <span class="note">· ${c.last?'último: '+esc(fd(c.last)):'sin discursos pasados'}${c.f?' · '+c.f+' próximo(s)':''}</span><br>${c.bq.slice(0,2).map(t=>`${t.n} · ${esc(t.t)}`).join('<br>')}</div>`).join('')||'<div>No hay oradores libres con temas disponibles.</div>'}</div>`}
+    return html+'</div>'}).join(''):'<p>No hay fechas sin cubrir.</p>';
+  const F=P.filter(r=>r.d>=TODAY&&days(TODAY,r.d)<=28&&r.t!=='Evento');
+  $('follow').tBodies[0].innerHTML=F.map(r=>`<tr class="${r.e==='Pendiente'?'Pendiente':''}"><td class="date">${esc(fd(r.d))}</td><td>${esc(r.o||'—')}</td><td>${tag(r)}</td><td>${r.e==='Pendiente'?'<span class="pend">Falta orador/tema</span>':r.conf?'<span class="ok">Sí</span>'+(r.fconf?' <span class="note">'+esc(fd(r.fconf))+'</span>':''):'<span class="pend">No</span>'}</td><td>${r.rec?esc(fd(r.rec)):'<span class="note">No enviado</span>'}</td><td>${needsHost(r)?(r.anf?esc(r.anf):'<span class="pend">Falta</span>'):'<span class="note">—</span>'}</td><td>${r.o?actions(r):''}</td></tr>`).join('')||'<tr><td colspan="7">Nada en las próximas 4 semanas.</td></tr>';
+}
+
+/* ---------- PROGRAMA ---------- */
+const Fv=()=>({y:$('fy').value,m:$('fm').value,t:$('ft').value,o:$('fo').value,e:$('fe').value,q:norm($('fq').value)});
+const match=(r,f)=>(f.y==='Todos'||r.y===f.y)&&(f.m==='Todos'||r.m===f.m)&&(f.t==='Todos'||r.t===f.t)&&(f.o==='Todos'||norm(r.o)===norm(f.o))&&(f.e==='Todos'||r.e===f.e)&&(!f.q||norm([r.tema,r.o,r.lugar,r.orig,r.n,r.notas,r.anf].join(' ')).includes(f.q));
+function programa(){
+  const f=Fv(),R=P.filter(r=>match(r,f));
+  $('cnt').textContent=R.length+' de '+P.length+' fechas';
+  $('prog').tBodies[0].innerHTML=R.map(r=>`<tr id="r-${P.indexOf(r)}" class="${r.d<TODAY?'past':''} ${r.e==='Pendiente'?'Pendiente':''}"><td class="date">${esc(fd(r.d))}</td><td>${esc(r.h)}</td><td>${tag(r)}</td><td class="num">${esc(r.n??'')}</td><td>${esc(r.tema)}${r.notas?`<div class="note">${esc(r.notas)}</div>`:''}${r.anf?`<div class="note">Anfitrión: ${esc(r.anf)}</div>`:''}</td><td>${esc(r.o)}</td><td>${esc(r.t==='Evento'?'':r.t==='Local'?(r.orig||'—'):r.lugar)}</td><td>${r.t==='Evento'?'':st(r.e)}</td><td>${actions(r)}</td></tr>`).join('')||'<tr><td colspan="9">Ninguna fecha coincide con los filtros.</td></tr>';
+  $('listv').hidden=view!=='list';$('calv').hidden=view!=='cal';$('vl').setAttribute('aria-pressed',view==='list');$('vc').setAttribute('aria-pressed',view==='cal');
+  const y=calM.getFullYear(),m=calM.getMonth(),first=(new Date(y,m,1).getDay()+6)%7,dim=new Date(y,m+1,0).getDate();
+  $('cm').textContent=fmt(calM,{month:'long',year:'numeric'});
+  let h=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'].map(d=>`<div class="dow">${d}</div>`).join('');
+  for(let i=0;i<first;i++)h+='<div class="day out"></div>';
+  for(let d=1;d<=dim;d++){const dt=new Date(y,m,d),ev=R.filter(r=>+r.d===+dt);
+    h+=`<div class="day${+dt===+TODAY?' today':''}"><span class="dn">${d}</span>${ev.map(r=>`<span class="ev ${r.e==='Pendiente'?'Pend':esc(r.t)}" title="${esc(tipoTxt(r.t)+': '+(r.o||'')+' — '+(r.tema||''))}"><b>${esc(r.o||(r.t==='Evento'?r.tema:'Pendiente'))}</b><span class="x">${r.t!=='Evento'&&r.n?' · '+esc(r.n):''}${r.t==='Saliente'?' → '+esc(r.lugar):''}${r.h?' · '+esc(r.h):''}</span></span>`).join('')}</div>`}
+  $('cal').innerHTML=h;
+}
+
+/* ---------- ORADORES ---------- */
+function oradores(){
+  const sp=M.SP.map(s=>{const rows=M.BQ.filter(b=>norm(b.o)===norm(s.o));const mine=P.filter(r=>norm(r.o)===norm(s.o));
+    const outs=mine.filter(r=>r.t==='Saliente'),fut=mine.filter(r=>r.d>=TODAY),home=mine.filter(r=>r.t==='Local');
+    return{...s,rows,fut,outs,home,last:lastTalk(s.o)}});
+  const o=$('os').value;sp.sort((a,b)=>(a.disp===b.disp?0:a.disp?-1:1)||(o==='s'?b.fut.length-a.fut.length:o==='k'?b.rows.length-a.rows.length:o==='idle'?((a.last||0)-(b.last||0))||(a.fut.length-b.fut.length):a.o.localeCompare(b.o,'es')));
+  $('spk').innerHTML=sp.map(x=>`<article id="o-${slug(x.o)}" class="card${x.disp?'':' off'}"><h3>${esc(x.o)}</h3><div class="meta">${esc(x.p)}${x.tel?' · Tel. '+esc(x.tel):''}${x.disp?'':' · <b>no disponible</b>'}</div>
+    <div class="stat"><div><b>${x.fut.length}</b>próximos</div><div><b>${x.outs.length}</b>salidas</div><div><b>${x.home.length}</b>en casa</div><div><b>${x.rows.length}</b>bosquejos</div></div>
+    <p class="note" style="margin:8px 0 0">${x.last?'Último discurso: '+esc(fd(x.last)):'Sin discursos pasados en el programa'}</p>
+    ${x.fut.length?'<ul>'+x.fut.map(r=>`<li><b>${esc(fd(r.d))}</b> ${r.t==='Saliente'?'→ '+esc(r.lugar):'en casa'} · ${detail(r)}</li>`).join('')+'</ul>':''}
+    ${x.rows.length?`<details><summary>${x.rows.length===1?'Ver su bosquejo':'Ver sus '+x.rows.length+' bosquejos'}</summary><ul>${x.rows.map(s=>{const t=TIn(s.n);return `<li>${s.n} · ${esc(s.tema)}${t?` <span class="note">(${t.st==='Disponible'?'disponible':t.st==='Programado'?'programado':'dado '+esc(fmt(t.last,{month:'short',year:'numeric'}))})</span>`:''}</li>`}).join('')}</ul></details>`:'<p class="note" style="margin:8px 0 0">Sin bosquejos registrados.</p>'}</article>`).join('');
+  const V=P.filter(r=>r.t==='Local'&&r.o&&r.orig&&!isHome(r.orig));
+  $('vis').tBodies[0].innerHTML=V.map(r=>`<tr class="${r.d<TODAY?'past':''}"><td class="date">${esc(fd(r.d))}</td><td>${esc(r.o)}</td><td>${esc(r.orig)}</td><td class="num">${esc(r.n??'')}</td><td>${esc(r.tema)}</td><td>${isZoom(r)?'<span class="note">Zoom</span>':esc(r.anf||'—')}</td></tr>`).join('');
+}
+
+/* ---------- INTERCAMBIOS ---------- */
+function intercambios(){
+  const ys=[...new Set(M.X.map(x=>x.y))].sort();const curK=TODAY.getFullYear()*12+TODAY.getMonth();
+  $('xch').innerHTML=ys.map(y=>{const cells=MES.map((m,i)=>{const xs=M.X.filter(x=>x.y===y&&x.mi===i);const k=y*12+i;
+      if(!xs.length)return `<div class="tl empty${k===curK?' now':''}"><b>${m}</b>Sin reservar</div>`;
+      return xs.map(x=>{const c=cgOf(x.cong)||{};const coord=x.coord||c.coord,tel=x.tel||c.tel;return `<div class="tl${isHome(x.cong)?' home':''}${k===curK?' now':''}"><b>${m}${x.sem?' · sem. '+esc(x.sem):''}</b>${esc(x.cong)}${coord?`<div>${esc(coord)}</div>`:''}${tel?`<div class="note">Tel. ${esc(tel)}</div>`:''}${x.frec?`<div class="note">Frecuencia: ${esc(x.frec)}</div>`:''}${x.obs?`<div class="note">${esc(x.obs)}</div>`:''}${x.conf?`<div class="note">Confirmado el ${esc(fd(x.conf))}</div>`:''}</div>`}).join('')}).join('');
+    return `<h3 style="margin:22px 0 10px">${y} <span class="note">· ${M.X.filter(x=>x.y===y&&!isHome(x.cong)).length} intercambios</span></h3><div class="timeline">${cells}</div>`}).join('');
+}
+
+/* ---------- ANFITRIONES (rotación) ---------- */
+const need=new Set();
+function rot(a){const v=P.filter(r=>norm(r.anf)===norm(a.fam));const past=v.filter(r=>r.d<=TODAY);const last=past.length?past[past.length-1].d:null;
+  const fut=v.filter(r=>r.d>TODAY);const free=last&&a.cada?new Date(last.getFullYear(),last.getMonth()+a.cada,last.getDate()):last;
+  return{n:v.length,last,fut,free:free&&free>TODAY?free:null}}
+function suggestHost(r){return M.A.filter(a=>a.disp).map(a=>({a,ro:rot(a)})).filter(x=>!x.ro.fut.some(q=>+q.d===+r.d)&&(!x.ro.free||x.ro.free<=r.d))
+  .sort((p,q)=>(p.ro.last||0)-(q.ro.last||0)).slice(0,3).map(x=>x.a.fam)}
+function anfitriones(){
+  const aviso=Number(M.cfg['Aviso hospitalidad (días)'])||21;
+  $('aviso').textContent=M.cfg['Aviso hospitalidad (texto)']||'Todo hospedaje y hospitalidad necesita aviso de al menos 3 semanas.';
+  $('avisoplus').textContent=' La rotación usa los anfitriones asignados desde el dashboard y la frecuencia de cada familia.';
+  const V=P.filter(r=>needsHost(r)&&r.d>=TODAY).slice(0,8);
+  $('vnext').tBodies[0].innerHTML=V.map(r=>{const lim=new Date(r.d-aviso*864e5);return `<tr><td class="date">${esc(fd(r.d))}</td><td>${esc(r.o)} <span class="note">· ${esc(r.orig)}</span></td><td class="date">${lim<TODAY?'<span class="pend">Ya pasó</span>':esc(fd(lim))}</td><td>${r.anf?'<span class="ok">'+esc(r.anf)+'</span>':'<span class="pend">Sin asignar</span>'}</td><td>${r.anf?'':esc(suggestHost(r).join(', '))}</td></tr>`}).join('')||'<tr><td colspan="5">No hay visitantes próximos.</td></tr>';
+  const A=M.A.filter(a=>[...need].every(k=>k==='estac'?!!a.estac:a[k])).map(a=>({a,ro:rot(a)}));
+  $('ac').textContent=`${A.filter(x=>x.a.disp).length} familias disponibles${need.size?' con lo seleccionado':''} · ${M.A.filter(a=>!a.disp).length} no disponibles`;
+  const chip=(ok,l)=>`<span class="chip ${ok?'y':'n'}">${ok?'✓ ':''}${l}</span>`;
+  A.sort((p,q)=>(q.a.disp-p.a.disp)||((p.ro.free?1:0)-(q.ro.free?1:0))||((p.ro.last||0)-(q.ro.last||0)));
+  $('anf').innerHTML=A.map(({a,ro})=>`<article id="a-${slug(a.fam)}" class="card${a.disp?'':' off'}"><h3>${esc(a.fam)}</h3><div class="meta">${a.cant?esc(/^\d+$/.test(a.cant)?a.cant+' personas':a.cant):'Capacidad sin anotar'}${a.frec?' · '+esc(a.frec):''}${a.disp?'':' · <b>no disponible</b>'}</div>
+    <div class="chips">${chip(a.cena,'Cena')}${chip(a.dormir,'Dormir')}${chip(a.desayuno,'Desayuno')}${chip(!!a.estac,'Estacionamiento'+(a.estac&&!yes(a.estac)?': '+esc(a.estac):''))}</div>
+    ${a.disp?`<p style="margin:10px 0 0;font-size:14px">${ro.free?`<span class="rest">Descansa hasta ${esc(fd(ro.free))}</span>`:'<span class="ok">Puede recibir</span>'} · ${ro.last?'última visita '+esc(fd(ro.last)):'sin visitas registradas'}${ro.fut.length?' · próxima '+esc(fd(ro.fut[0].d)):''}</p>`:''}${a.notas?`<p class="note" style="margin:6px 0 0">${esc(a.notas)}</p>`:''}</article>`).join('')||'<p>Ninguna familia ofrece todo lo seleccionado.</p>';
+}
+
+/* ---------- GRUPOS ---------- */
+function grupos(){
+  const isSpk=n=>!!spk(n);
+  $('grp').innerHTML=M.G.map(g=>`<article class="card"><div class="meta">Grupo ${esc(g.n)}</div><h3 style="font-size:22px">${esc(g.g)}</h3>
+    <p style="margin:10px 0 4px"><span class="note">Superintendente</span><br><b>${esc(g.sup)}</b>${isSpk(g.sup)?' <span class="note">· orador</span>':''}</p>
+    <p style="margin:6px 0 0"><span class="note">Auxiliar${g.aux.length>1?'es':''}</span><br>${g.aux.map(a=>esc(a)+(isSpk(a)?' <span class="note">· orador</span>':'')).join('<br>')}</p></article>`).join('');
+}
+
+/* ---------- IMPRIMIR ---------- */
+function printSheet(){
+  const k=$('pm').value;if(!k){$('sheet').innerHTML='';return}const [y,m]=k.split('-').map(Number);
+  const R=P.filter(r=>r.d.getFullYear()===y&&r.d.getMonth()===m),C=M.cfg;
+  const L=R.filter(r=>r.t!=='Saliente'),S=R.filter(r=>r.t==='Saliente');
+  $('sheet').innerHTML=`<p style="margin:0;font-size:14px;color:#555">${esc(C['Congregación']||'')}</p><h2>Discursos públicos · ${esc(MES[m])} ${y}</h2><p style="margin:4px 0 0;font-size:14px;color:#555">${esc(C['Dirección']||'')}${C['Reuniones']?' · '+esc(C['Reuniones']):''}</p>
+   <h3>En nuestra congregación</h3><table><thead><tr><th>Fecha</th><th>Orador</th><th>Congregación</th><th class="num">Núm.</th><th>Tema</th></tr></thead><tbody>${L.map(r=>`<tr><td class="date">${esc(fmt(r.d,{weekday:'short',day:'numeric',month:'short'}))}${hora(r)?' · '+esc(hora(r)):''}</td><td>${esc(r.t==='Evento'?'':r.o||'Por asignar')}</td><td>${esc(r.t==='Evento'?'':r.orig)}</td><td class="num">${esc(r.n??'')}</td><td>${esc(r.tema||(r.t==='Evento'?'':'Por asignar'))}</td></tr>`).join('')||'<tr><td colspan="5">—</td></tr>'}</tbody></table>
+   <h3>Nuestros oradores visitan</h3><table><thead><tr><th>Fecha</th><th>Orador</th><th>Congregación</th><th class="num">Núm.</th><th>Tema</th></tr></thead><tbody>${S.map(r=>`<tr><td class="date">${esc(fmt(r.d,{weekday:'short',day:'numeric',month:'short'}))}${r.h&&r.h!=='Por confirmar'?' · '+esc(r.h):''}</td><td>${esc(r.o)}</td><td>${esc(r.lugar)}</td><td class="num">${esc(r.n??'')}</td><td>${esc(r.tema)}</td></tr>`).join('')||'<tr><td colspan="5">—</td></tr>'}</tbody></table>`;
+}
+function printText(){const [y,m]=$('pm').value.split('-').map(Number);const R=P.filter(r=>r.d.getFullYear()===y&&r.d.getMonth()===m);
+  const line=r=>`• ${fmt(r.d,{weekday:'short',day:'numeric',month:'short'})}: ${r.t==='Evento'?r.tema:(r.o||'Por asignar')+(r.n?' — #'+r.n:'')+(r.tema?' «'+r.tema+'»':'')+(r.t==='Saliente'?' (en '+r.lugar+')':r.orig&&!isHome(r.orig)?' (de '+r.orig+')':'')}`;
+  return `*Discursos públicos · ${MES[m]} ${y}*\n\n*En nuestra congregación*\n${R.filter(r=>r.t!=='Saliente').map(line).join('\n')||'—'}\n\n*Nuestros oradores visitan*\n${R.filter(r=>r.t==='Saliente').map(line).join('\n')||'—'}`}
+
+/* ---------- INICIO ---------- */
+function init(){
+  fill('fy',['Todos',...new Set(P.map(r=>r.y))]);fill('fm',['Todos',...MES]);
+  const names=[...new Map([...P.map(r=>r.o),...M.SP.map(s=>s.o)].filter(Boolean).map(n=>[norm(n),n])).values()].sort((a,b)=>a.localeCompare(b,'es'));
+  fill('fo',['Todos',...names]);
+  const ms=[...new Set(P.map(r=>r.d.getFullYear()+'-'+r.d.getMonth()))];const s=$('pm'),v=s.value;
+  s.innerHTML=ms.map(k=>{const [y,m]=k.split('-');return `<option value="${k}">${MES[m]} ${y}</option>`}).join('');
+  const cur=TODAY.getFullYear()+'-'+TODAY.getMonth();s.value=ms.includes(v)?v:ms.includes(cur)?cur:ms[0]||'';
+  $('src').textContent='Lee la hoja «Programa general» tal como está: Discursos 2 026, Programa 27, Cronograma 2, Discursantes y sus bosquejos, Lista de conf., Ministeriales, Reservaciones, Reservas 28, Lista de anfitriones y Sup. de grupos. Confirmaciones, recordatorios y anfitriones asignados se guardan aparte.';
+}
+function all(){hero();temaCalc();resumen();porCubrir();programa();oradores();temas();intercambios();anfitriones();grupos();printSheet();genInit()}
+
+const ROUTES=['resumen','por-cubrir','programa','oradores','temas','intercambios','anfitriones','grupos','generar','imprimir'];
+const GH=GAS&&google.script.history;let CUR='resumen';
+function show(h){const r=ROUTES.includes(h)?h:'resumen';CUR=r;
+  ROUTES.forEach(x=>$('v-'+x).classList.toggle('on',x===r));
+  document.querySelectorAll('#tabs a,.bnav a').forEach(a=>a.getAttribute('href')==='#'+r?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  if(!['resumen','por-cubrir','programa','oradores'].includes(r))$('bmore').setAttribute('aria-current','page');else $('bmore').removeAttribute('aria-current');
+  const t=document.querySelector('.tabs');if(window.scrollY>t.offsetTop)window.scrollTo({top:t.offsetTop})}
+function route(){show(location.hash.slice(1))}
+function go(r){if(r===CUR)return show(r);if(GH){google.script.history.push({r},{},r);show(r)}else{show(r);location.hash=r}}
+window.addEventListener('hashchange',route);
+if(GH){try{google.script.history.setChangeHandler(e=>show((e.state&&e.state.r)||(e.location&&e.location.hash)||'resumen'))}catch(_){}try{google.script.url.getLocation(l=>{if(l&&l.hash)show(l.hash)})}catch(_){}}
+function closeD(id){const d=$(id);try{d.close()}catch(_){d.removeAttribute('open')}}
+function openD(id){const d=$(id);try{d.showModal()}catch(_){d.setAttribute('open','')}}
+function goto(i){['fy','fm','ft','fo','fe'].forEach(id=>$(id).value='Todos');$('fq').value='';view='list';programa();go('programa');
+  setTimeout(()=>{const tr=$('r-'+i);if(tr){tr.scrollIntoView({block:'center'});tr.classList.remove('hl');void tr.offsetWidth;tr.classList.add('hl')}},60)}
+function gotoEl(r,id){go(r);setTimeout(()=>{const el=$(id);if(el){el.scrollIntoView({block:'center'});el.style.outline='3px solid var(--coral)';setTimeout(()=>el.style.outline='',2400)}},60)}
+/* búsqueda global */
+function gsearch(){const q=norm($('gq').value),box=$('gres');if(q.length<2){box.hidden=true;return}
+  const hit=s=>norm(s).includes(q),G=[];
+  const pr=P.filter(r=>hit(r.o)||hit(r.tema)||hit(r.lugar)||hit(r.orig)||String(r.n)===q).slice(0,6);
+  if(pr.length)G.push(['Programa',pr.map(r=>[`goto:${P.indexOf(r)}`,`${fd(r.d)} · ${r.o||r.tema||'Pendiente'}`,`${tipoTxt(r.t)}${r.n?' · núm. '+r.n:''}${r.t==='Saliente'?' · '+r.lugar:r.orig?' · de '+r.orig:''}`])]);
+  const sp=M.SP.filter(s=>hit(s.o)).slice(0,4);if(sp.length)G.push(['Oradores',sp.map(s=>[`el:oradores:o-${slug(s.o)}`,s.o,(s.p||'')+(s.tel?' · Tel. '+s.tel:'')])]);
+  const tm=TI.filter(x=>String(x.n)===q||hit(x.t)).slice(0,5);if(tm.length)G.push(['Bosquejos',tm.map(x=>[`tema:${x.n}`,`${x.n} · ${x.t}`,x.st])]);
+  const an=M.A.filter(a=>hit(a.fam)).slice(0,3);if(an.length)G.push(['Anfitriones',an.map(a=>[`el:anfitriones:a-${slug(a.fam)}`,a.fam,a.disp?'Disponible':'No disponible'])]);
+  const cg=[...new Set(M.X.map(x=>x.cong))].filter(hit).slice(0,3);if(cg.length)G.push(['Intercambios',cg.map(c=>['go:intercambios',c,M.X.filter(x=>x.cong===c).map(x=>x.m.slice(0,3)+' '+x.y).join(', ')])]);
+  box.innerHTML=G.length?G.map(([h,items])=>`<div class="gh">${esc(h)}</div>`+items.map(([k,a,b])=>`<button type="button" data-g="${esc(k)}">${esc(a)}<small>${esc(b)}</small></button>`).join('')).join(''):'<div class="gh">Sin resultados</div>';
+  box.hidden=false}
+$('gq').addEventListener('input',gsearch);$('gq').addEventListener('focus',gsearch);
+$('gq').addEventListener('keydown',e=>{if(e.key==='Escape'){$('gres').hidden=true;$('gq').blur()}if(e.key==='ArrowDown'){const b=$('gres').querySelector('button');if(b){e.preventDefault();b.focus()}}});
+$('gres').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;const [k,a,c]=b.dataset.g.split(':');$('gres').hidden=true;
+  if(k==='goto')goto(+a);else if(k==='el')gotoEl(a,c);else if(k==='tema'){$('qn').value=a;consulta();gotoEl('temas','qr')}else go(a)});
+document.addEventListener('click',e=>{if(!e.target.closest('.gs'))$('gres').hidden=true});
+/* tamaño de letra */
+const ZS=[0.9,1,1.15,1.3,1.45];let zi=1;try{const s=+localStorage.getItem('pd-zoom');if(ZS.includes(s))zi=ZS.indexOf(s)}catch(_){}
+function setZ(d){zi=Math.max(0,Math.min(ZS.length-1,zi+d));document.documentElement.style.setProperty('--z',ZS[zi]);try{localStorage.setItem('pd-zoom',ZS[zi])}catch(_){}if(d)toast('Tamaño de letra: '+Math.round(ZS[zi]*100)+' %')}
+setZ(0);[['fzm',-1],['fzp',1],['fzm2',-1],['fzp2',1]].forEach(([id,d])=>$(id).addEventListener('click',()=>setZ(d)));
+$('bmore').addEventListener('click',()=>openD('more'));$('mclose').addEventListener('click',()=>closeD('more'));
+document.addEventListener('click',e=>{
+  const a=e.target.closest('a[href^="#"]');if(a){const r=a.getAttribute('href').slice(1);if(ROUTES.includes(r)){e.preventDefault();if(a.closest('#more'))closeD('more');go(r);return}}
+  const g=e.target.closest('[data-goto]');if(g){goto(+g.dataset.goto);return}
+  const ac=e.target.closest('[data-act]');if(ac){save(P[+ac.dataset.i],ac.dataset.act,'',ac);return}
+  const b=e.target.closest('[data-msg]');if(b){const r=P[+b.dataset.msg];const l=messages(r);if(l.length)openDlg(l,'Mensaje · '+fd(r.d),r);return}
+  const q=e.target.closest('[data-ask]');if(q){const r=P[+q.dataset.ask];const x=M.X.find(x=>x.y===r.d.getFullYear()&&x.mi===r.d.getMonth()&&!isHome(x.cong));const c=cgOf(x.cong)||{};
+    openDlg(askMessage({d:r.d,mes:MES[r.d.getMonth()],cg:{c:x.cong,coord:x.coord||c.coord,tel:x.tel||c.tel}}),'Pedir orador · '+fd(r.d));return}
+  const s=e.target.closest('#dsel button');if(s)pick(+s.dataset.i);
+});
+$('dtx').addEventListener('input',()=>{const p=$('dsel').querySelector('[aria-pressed=true]');upWa(DL[p?+p.dataset.i:0].tel)});
+$('dcopy').addEventListener('click',()=>copy($('dtx').value,$('dmsg')));
+$('dclose').addEventListener('click',()=>{const d=$('dlg');try{d.close()}catch(_){d.removeAttribute('open')}});
+['fy','fm','ft','fo','fe'].forEach(id=>$(id).addEventListener('change',programa));
+$('fq').addEventListener('input',programa);
+$('reset').addEventListener('click',()=>{['fy','fm','ft','fo','fe'].forEach(id=>$(id).value='Todos');$('fq').value='';programa()});
+$('vl').addEventListener('click',()=>{view='list';programa()});$('vc').addEventListener('click',()=>{view='cal';programa()});
+$('cp').addEventListener('click',()=>{calM=new Date(calM.getFullYear(),calM.getMonth()-1,1);programa()});
+$('cn').addEventListener('click',()=>{calM=new Date(calM.getFullYear(),calM.getMonth()+1,1);programa()});
+['ts','tw'].forEach(id=>$(id).addEventListener('change',temas));$('tq').addEventListener('input',temas);$('qn').addEventListener('input',consulta);
+$('os').addEventListener('change',oradores);
+$('need').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;const k=b.dataset.k;need.has(k)?need.delete(k):need.add(k);b.setAttribute('aria-pressed',need.has(k));anfitriones()});
+$('pm').addEventListener('change',printSheet);
+/* logo para las imágenes */
+let LOGOIMG=null;function logoImg(){if(LOGOIMG)return Promise.resolve(LOGOIMG);const el=document.querySelector('.brand .logo');if(!el)return Promise.resolve(null);
+  const src=el.outerHTML.replace('<svg ','<svg xmlns="http:'+'/'+'/www.w3.org/2000/svg" width="512" height="512" ');
+  return new Promise(res=>{const im=new Image();im.onload=()=>{LOGOIMG=im;res(im)};im.onerror=()=>res(null);im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(src)})}
+/* imagen del programa del mes */
+function wrapText(ctx,text,maxW){const words=String(text).split(' ');const lines=[];let cur='';for(const w of words){const tst=cur?cur+' '+w:w;if(ctx.measureText(tst).width>maxW&&cur){lines.push(cur);cur=w}else cur=tst}if(cur)lines.push(cur);return lines}
+async function makeImage(){
+  const [y,m]=$('pm').value.split('-').map(Number);const R=P.filter(r=>r.d.getFullYear()===y&&r.d.getMonth()===m);const C=M.cfg;
+  try{await document.fonts.ready}catch(_){}
+  const LG=await logoImg();
+  const W=1080,PAD=64,F="Archivo, system-ui, sans-serif";
+  const cv=document.createElement('canvas');const ctx=cv.getContext('2d');const cuts=[250];
+  const secs=[['En nuestra congregación',R.filter(r=>r.t!=='Saliente')],['Nuestros oradores visitan',R.filter(r=>r.t==='Saliente')]];
+  const rowsOf=rs=>rs.map(r=>{const who=r.t==='Evento'?(r.tema||'Evento'):(r.o||'Orador por asignar');
+    const sub=r.t==='Evento'?'':((r.n?'Núm. '+r.n+' · ':'')+(r.tema||'Tema por asignar'));
+    const where=r.t==='Saliente'?'En '+r.lugar:(r.t==='Local'&&r.orig&&!isHome(r.orig)?'De '+r.orig:'');
+    return{date:cap(fmt(r.d,{weekday:'short'})).replace('.','')+' '+r.d.getDate(),time:hora(r),who,sub,where,ev:r.t==='Evento',pend:r.e==='Pendiente'}});
+  const layout=draw=>{let yy=0;
+    if(draw){ctx.fillStyle='#0b4f6c';ctx.fillRect(0,0,W,250);ctx.fillStyle='#bfe0ec';ctx.font='600 30px '+F;ctx.fillText(C['Congregación']||'',PAD,82);
+      ctx.fillStyle='#fff';ctx.font='800 64px '+F;ctx.fillText('Discursos públicos',PAD,160);ctx.fillStyle='#ffd2c2';ctx.font='700 40px '+F;ctx.fillText(MES[m]+' '+y,PAD,215);if(LG)ctx.drawImage(LG,W-PAD-150,50,150,150)}
+    yy=300;
+    for(const [title,rs] of secs){const rows=rowsOf(rs);
+      if(draw){ctx.fillStyle='#10232c';ctx.font='800 38px '+F;ctx.fillText(title,PAD,yy);ctx.fillStyle='#c8401f';ctx.fillRect(PAD,yy+16,90,6)}
+      yy+=60;
+      if(!rows.length){if(draw){ctx.fillStyle='#5b6d75';ctx.font='400 30px '+F;ctx.fillText('Sin fechas este mes',PAD,yy+20)}yy+=70;continue}
+      for(const r of rows){const x2=PAD+210,mw=W-x2-PAD;ctx.font='400 28px '+F;const sl=r.sub?wrapText(ctx,r.sub,mw):[];const h=Math.max(96,54+sl.length*38+(r.where?38:0)+14);
+        if(draw){ctx.fillStyle=r.pend?'#fde5dd':r.ev?'#eef1f3':'#f4f8fa';ctx.beginPath();if(ctx.roundRect)ctx.roundRect(PAD-16,yy-8,W-2*PAD+32,h,18);else ctx.rect(PAD-16,yy-8,W-2*PAD+32,h);ctx.fill();
+          ctx.fillStyle='#0b4f6c';ctx.font='800 36px '+F;ctx.fillText(r.date,PAD,yy+38);if(r.time){ctx.fillStyle='#5b6d75';ctx.font='600 24px '+F;ctx.fillText(r.time,PAD,yy+72)}
+          ctx.fillStyle=r.pend?'#8a2a12':'#10232c';ctx.font='700 32px '+F;ctx.fillText(r.who,x2,yy+38);
+          ctx.fillStyle='#33454d';ctx.font='400 28px '+F;sl.forEach((l,i)=>ctx.fillText(l,x2,yy+80+i*38));
+          if(r.where){ctx.fillStyle='#0f7c8c';ctx.font='600 26px '+F;ctx.fillText(r.where,x2,yy+80+sl.length*38)}}
+        yy+=h+14;if(draw)cuts.push(yy-7)}
+      yy+=36}
+    if(draw){ctx.fillStyle='#5b6d75';ctx.font='400 26px '+F;const foot=[C['Dirección'],C['Reuniones']&&'Reuniones: '+C['Reuniones']].filter(Boolean).join(' · ');wrapText(ctx,foot,W-2*PAD).forEach((l,i)=>ctx.fillText(l,PAD,yy+i*34))}
+    return yy+80};
+  cv.width=W;cv.height=10;const H=layout(false);cv.width=W;cv.height=H;ctx.fillStyle='#ffffff';ctx.fillRect(0,0,W,H);layout(true);
+  return{cv,cuts,name:'Discursos '+MES[m]+' '+y+'.png'};
+}
+$('pm').addEventListener('change',()=>{$('pprev').hidden=true});
+/* compartir: WhatsApp, imagen, PNG, PDF */
+function dlUrl(url,name){const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove()}
+function waOpen(text){const a=document.createElement('a');a.href='https:'+'/'+'/wa.me/?text='+encodeURIComponent(text);a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}
+function canvasToPdf(cv,cuts){
+  const PW=595.28,PH=841.89,MG=24,sc=(PW-2*MG)/cv.width,sliceH=Math.floor((PH-2*MG)/sc);const pages=[];cuts=(cuts||[]).slice().sort((a,b)=>a-b);
+  for(let y=0;y<cv.height;){let h=Math.min(sliceH,cv.height-y);if(y+h<cv.height){const c2=cuts.filter(c=>c>y+sliceH*0.4&&c<=y+sliceH).pop();if(c2)h=c2-y}const y0=y;y+=h;const c=document.createElement('canvas');c.width=cv.width;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,h);x.drawImage(cv,0,y0,cv.width,h,0,0,cv.width,h);
+    const bin=atob(c.toDataURL('image/jpeg',0.92).split(',')[1]);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);pages.push({u,w:c.width,h})}
+  const enc=new TextEncoder(),parts=[],offs=[];let len=0;const put=x=>{const b=typeof x==='string'?enc.encode(x):x;parts.push(b);len+=b.length};
+  const n=pages.length,total=2+3*n;put('%PDF-1.4\n');
+  offs[1]=len;put('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+  offs[2]=len;put('2 0 obj\n<< /Type /Pages /Count '+n+' /Kids ['+pages.map((_,i)=>(3+3*i)+' 0 R').join(' ')+'] >>\nendobj\n');
+  pages.forEach((pg,i)=>{const pid=3+3*i,cid=pid+1,iid=pid+2,w=(pg.w*sc).toFixed(2),h=(pg.h*sc).toFixed(2),yy=(PH-MG-pg.h*sc).toFixed(2);
+    offs[pid]=len;put(pid+' 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+PW+' '+PH+'] /Resources << /XObject << /Im0 '+iid+' 0 R >> >> /Contents '+cid+' 0 R >>\nendobj\n');
+    const cs='q '+w+' 0 0 '+h+' '+MG+' '+yy+' cm /Im0 Do Q';offs[cid]=len;put(cid+' 0 obj\n<< /Length '+cs.length+' >>\nstream\n'+cs+'\nendstream\nendobj\n');
+    offs[iid]=len;put(iid+' 0 obj\n<< /Type /XObject /Subtype /Image /Width '+pg.w+' /Height '+pg.h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+pg.u.length+' >>\nstream\n');put(pg.u);put('\nendstream\nendobj\n')});
+  const xref=len;let xs='xref\n0 '+(total+1)+'\n0000000000 65535 f \n';for(let i=1;i<=total;i++)xs+=String(offs[i]).padStart(10,'0')+' 00000 n \n';
+  put(xs+'trailer\n<< /Size '+(total+1)+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF');
+  return new Blob(parts,{type:'application/pdf'})}
+async function shareAct(kind,act,btn){
+  const isG=kind==='g';const text=isG?genText():printText();
+  if(act==='wa'){waOpen(text);return}
+  if(act==='copy'){copy(text,isG?$('gstate'):$('pmsg'));return}
+  if(act==='print'){if(isG)document.body.classList.add('pgen');try{window.print()}catch(_){toast('Esta vista no permite imprimir; use Descargar PDF')}setTimeout(()=>document.body.classList.remove('pgen'),500);return}
+  btn.disabled=true;
+  try{const {cv,cuts,name}=isG?await genImage():await makeImage();const prev=isG?$('gprev'):$('pprev');
+    if(act==='pdf'){const blob=canvasToPdf(cv,cuts);const u=URL.createObjectURL(blob);const pn=name.replace(/\.png$/,'.pdf');window.__pdf=blob;
+      const f=new File([blob],pn,{type:'application/pdf'});
+      if(/Android|iPhone|iPad/i.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:pn})}catch(e){if(e&&e.name!=='AbortError')dlUrl(u,pn)}}
+      else{dlUrl(u,pn);toast('PDF descargado ✓')}
+      setTimeout(()=>URL.revokeObjectURL(u),60000);return}
+    const url=cv.toDataURL('image/png');prev.src=url;prev.hidden=false;
+    if(act==='png'){dlUrl(url,name);toast('Imagen descargada ✓');return}
+    const blob=await new Promise(res=>cv.toBlob(res,'image/png'));const file=new File([blob],name,{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name})}catch(e){if(e&&e.name!=='AbortError')throw e}}
+    else{dlUrl(url,name);toast('Su navegador no permite compartir directo: la imagen se descargó. Adjúntela en WhatsApp.')}}
+  catch(e){toast('No se pudo: '+(e&&e.message||e))}finally{btn.disabled=false}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sh]');if(!b)return;const [k,a]=b.dataset.sh.split(':');shareAct(k,a,b)});
+
+/* ---------- GENERAR PROGRAMA (presidente, lector, hospitalidad) ---------- */
+const ALIAS={'edwin cabrera':'Armando Cabrera','edwin armando':'Armando Cabrera','wiliam green':'William Green'};
+const canon=n=>{n=String(n||'').trim();if(!n)return '';const k=norm(n);if(ALIAS[k])return ALIAS[k];const all=[...M.SP.map(s=>s.o),...GEN.pool];const f=all.find(x=>norm(x).replace(/\s/g,'')===k.replace(/\s/g,''));return f||n};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+let GEN={pool:[],asig:[],rows:[],month:'',dirty:false};
+function genInit(){
+  GEN.asig=(M.raw.Asignaciones||[]).map(a=>({f:String(a['Fecha']),p:String(a['Presidente']||''),l:String(a['Lector']||''),h:parseInt(a['Hospitalidad'],10)||0}));
+  const pres=new Set(),lect=new Set();GEN.asig.forEach(a=>{if(a.p)pres.add(a.p);if(a.l)lect.add(a.l)});
+  GEN.pool=[...new Set([...pres,...lect])];
+  const RO=M.raw.Roles;if(RO&&Array.isArray(RO.pres)&&Array.isArray(RO.lect)){GEN.pres=RO.pres.slice();GEN.lect=RO.lect.slice()}else{GEN.pres=[...pres];GEN.lect=[...lect]}
+  GEN.pool=[...new Set([...GEN.pool,...GEN.pres,...GEN.lect])];
+  GEN.aus=(M.raw.Ausencias||[]).filter(a=>a&&a.n&&a.desde);
+  GEN.ngroups=Math.max(1,M.G.length||6);
+  const ms=[...new Set(P.filter(r=>r.t==='Local').map(r=>r.d.getFullYear()+'-'+r.d.getMonth()))];
+  const s=$('gm'),v=s.value;s.innerHTML=ms.map(k=>{const [y,m]=k.split('-');return `<option value="${k}">${MES[m]} ${y}</option>`}).join('');
+  const saved=new Set(GEN.asig.map(a=>a.f.slice(0,7)));
+  const first=ms.find(k=>{const [y,m]=k.split('-').map(Number);const key=y+'-'+String(m+1).padStart(2,'0');return new Date(y,m+1,0)>=TODAY&&!saved.has(key)});
+  s.value=ms.includes(v)?v:(first||ms[ms.length-1]||'');
+  genBuild(false);
+}
+function genDates(){const [y,m]=$('gm').value.split('-').map(Number);
+  const loc=P.filter(r=>r.d.getFullYear()===y&&r.d.getMonth()===m&&(r.t==='Local'||r.t==='Evento'));
+  const by=new Map();loc.forEach(r=>{const k=iso(r.d);if(!by.has(k)||r.t==='Local')by.set(k,r)});
+  return [...by.values()].sort((a,b)=>a.d-b.d)}
+function salientes(d){return P.filter(r=>r.t==='Saliente'&&r.o&&(days(d,r.d)===0||days(d,r.d)===1))}
+function histCount(name,role,before){const lim=new Date(before.getFullYear(),before.getMonth()-12,before.getDate());const k=norm(name);
+  return GEN.asig.filter(a=>{const d=pd(a.f);return d<before&&d>=lim&&norm(a[role])===k}).length}
+function lastRole(name,before){const k=norm(name);let last=null;GEN.asig.forEach(a=>{const d=pd(a.f);if(d<before&&(norm(a.p)===k||norm(a.l)===k)&&(!last||d>last))last=d});return last}
+function unavailable(n){const s=spk(n);return s&&s.disp===false}
+function absent(n,d){const k=norm(n);return (GEN.aus||[]).find(a=>norm(a.n)===k&&d>=pd(a.desde)&&d<=pd(a.hasta||a.desde))}
+function monthTalks(n,d){const k=norm(n);return P.filter(r=>r.d.getFullYear()===d.getFullYear()&&r.d.getMonth()===d.getMonth()&&norm(r.o)===k&&r.t!=='Evento').length}
+function pickFor(role,cands,r,taken,extra){
+  let best=null,bs=1e9;
+  for(const c of cands){const k=norm(c);if(taken.has(k)||unavailable(c)||absent(c,r.d))continue;
+    const cnt=histCount(c,role,r.d)+extra.filter(e=>norm(e[role])===k).length;
+    const any=lastRole(c,r.d);const prev=extra.filter(e=>norm(e.p)===k||norm(e.l)===k).length;
+    const gap=any?days(any,r.d):999;
+    const score=cnt*10+prev*6+monthTalks(c,r.d)*5+(gap<14?40:gap<28?12:0)-Math.min(gap,180)/60;
+    if(score<bs){bs=score;best=c}}
+  return best||''}
+function nextGroup(beforeISO){const prev=GEN.asig.filter(a=>a.f<beforeISO&&a.h).sort((a,b)=>a.f<b.f?-1:1).pop();return prev?(prev.h%GEN.ngroups)+1:1}
+function genBuild(force){
+  const dates=genDates();const extra=[];let grp=null;
+  GEN.rows=dates.map(r=>{const f=iso(r.d);const ev=r.t==='Evento';const out=salientes(r.d).map(x=>x.o+(x.lugar?' ('+x.lugar+')':''));
+    const saved=GEN.asig.find(a=>a.f===f);
+    let p='',l='',h='';
+    if(saved&&!force){p=canon(saved.p);l=canon(saved.l);h=saved.h||''}
+    else if(!ev){const taken=new Set([norm(r.o),...salientes(r.d).map(x=>norm(x.o))]);
+      p=pickFor('p',GEN.pres,r,taken,extra);taken.add(norm(p));l=pickFor('l',GEN.lect,r,taken,extra);
+      if(grp===null)grp=nextGroup(f);h=grp;grp=(grp%GEN.ngroups)+1}
+    if(saved&&!force&&saved.h)grp=(saved.h%GEN.ngroups)+1;
+    const row={r,f,ev,out,p,l,h,saved:!!saved&&!force};extra.push(row);return row});
+  GEN.dirty=!!force;genRender()}
+function genWarn(row){const w=[];const k=s=>norm(s);
+  if(row.ev)return w;
+  if(row.p&&row.l&&k(row.p)===k(row.l))w.push('La misma persona es presidente y lector.');
+  [['p','Presidente'],['l','Lector']].forEach(([f,lab])=>{const v=row[f];if(!v)return;
+    if(k(v)===k(row.r.o))w.push(lab+' es el mismo orador.');
+    if(salientes(row.r.d).some(x=>k(x.o)===k(v)))w.push(lab+' sale fuera ese fin de semana.');
+    if(unavailable(v))w.push(lab+' está marcado como no disponible.');
+    const ab=absent(v,row.r.d);if(ab)w.push(lab+' estará ausente'+(ab.nota?' ('+ab.nota+')':'')+'.')});
+  if(!row.p)w.push('Falta presidente.');if(!row.l)w.push('Falta lector.');
+  return w}
+function opts(list,val){const all=[...new Set([...list,...(val?[val]:[])])].sort((a,b)=>a.localeCompare(b,'es'));
+  return '<option value="">— elegir —</option>'+all.map(n=>`<option${norm(n)===norm(val)?' selected':''}>${esc(n)}</option>`).join('')}
+function genRender(){
+  const allNames=[...new Set([...GEN.pres,...GEN.lect])];
+  $('glist').innerHTML=GEN.rows.map((row,i)=>{const r=row.r;
+    if(row.ev)return `<div class="slot u3"><div class="when">${esc(cap(fl(r.d)))}</div><p style="margin:6px 0 0"><b>${esc(r.tema||'Evento')}</b></p><p class="note" style="margin:4px 0 0">Sin asignaciones (evento especial).</p></div>`;
+    const w=genWarn(row);
+    return `<div class="slot ${w.length?'u1':'u3'}"><div class="head" style="margin:0"><div><div class="when">${esc(cap(fl(r.d)))}</div>
+      <div class="note">${r.n?'Discurso núm. '+esc(r.n)+' · ':''}${esc(r.tema||'Tema por asignar')}</div>
+      <div style="margin-top:2px"><b>Orador:</b> ${esc(r.o||'Por asignar')}${r.orig&&!isHome(r.orig)?' <span class="note">('+esc(r.orig)+')</span>':''}</div></div>
+      ${row.saved?'<span class="tag t-Confirmado">Guardado</span>':'<span class="tag t-Porconfirmar">Sugerido</span>'}</div>
+      <div class="ggrid">
+        <label class="f">Presidente<select data-g="${i}" data-k="p">${opts(allNames,row.p)}</select></label>
+        <label class="f">Lector<select data-g="${i}" data-k="l">${opts(allNames,row.l)}</select></label>
+        <label class="f">Hospitalidad<select data-g="${i}" data-k="h"><option value="">—</option>${Array.from({length:GEN.ngroups},(_,j)=>`<option value="${j+1}"${+row.h===j+1?' selected':''}>Grupo ${j+1}${M.G[j]?' · '+esc(M.G[j].g):''}</option>`).join('')}</select></label>
+        <div class="f"><span>Fuera</span><div style="min-height:44px;display:flex;align-items:center;font-size:15px;color:var(--ink)">${esc(row.out.join(', ')||'—')}</div></div>
+      </div>${w.length?`<p class="pend" style="margin:8px 0 0">${ic('alert')} ${esc(w.join(' '))}</p>`:''}</div>`}).join('')||'<p>No hay fechas en casa para este mes en la hoja.</p>';
+  genBalance();genSheet();rolesRender();
+  $('gsave').hidden=!GAS;$('gstate').textContent=GEN.dirty?'Hay cambios sin guardar.':(GEN.rows.some(r=>r.saved)?'Este mes ya está guardado.':'');
+}
+function genBalance(){
+  const [y,m]=$('gm').value.split('-').map(Number);const ref=new Date(y,m+1,1);const lim=new Date(y,m-11,1);
+  const rows=[...new Set([...GEN.pres,...GEN.lect])].map(n=>{const k=norm(n);
+    const inH=a=>{const d=pd(a.f);return d>=lim&&d<ref&&!GEN.rows.some(x=>x.f===a.f)};
+    const p=GEN.asig.filter(a=>inH(a)&&norm(a.p)===k).length+GEN.rows.filter(x=>norm(x.p)===k).length;
+    const l=GEN.asig.filter(a=>inH(a)&&norm(a.l)===k).length+GEN.rows.filter(x=>norm(x.l)===k).length;
+    const mes=GEN.rows.filter(x=>norm(x.p)===k||norm(x.l)===k).length;
+    return{n,p,l,t:p+l,mes,off:unavailable(n)}}).sort((a,b)=>b.t-a.t||a.n.localeCompare(b.n,'es'));
+  const mx=Math.max(1,...rows.map(r=>r.t));
+  $('gbal').tBodies[0].innerHTML=rows.map(r=>`<tr${r.off?' class="past"':''}><td>${esc(r.n)}${r.off?' <span class="note">· no disponible</span>':''}</td><td class="num">${r.p}</td><td class="num">${r.l}</td><td style="white-space:nowrap"><span class="sb" style="display:inline-block;height:10px;border-radius:3px;background:var(--teal);width:${r.t/mx*90}px;vertical-align:middle;margin-right:8px"></span>${r.t}</td><td class="num">${r.mes||''}</td></tr>`).join('')}
+function genSheet(){const [y,m]=$('gm').value.split('-').map(Number);const C=M.cfg;
+  $('gsheet').innerHTML=`<p style="margin:0;font-size:14px;color:#555">${esc(C['Congregación']||'')}</p><h2>Discursos públicos · ${esc(MES[m])} ${y}</h2>`+
+  GEN.rows.map(row=>{const r=row.r;if(row.ev)return `<h3>${esc(r.d.getDate()+' de '+MES[m].toLowerCase())}</h3><p style="margin:0">${esc(r.tema||'Evento')}</p>`;
+   return `<h3>${esc(r.d.getDate()+' de '+MES[m].toLowerCase())}${r.n?' · Discurso núm. '+esc(r.n):''}</h3><p style="margin:0 0 4px;font-weight:700">«${esc(r.tema||'Por asignar')}»</p>
+   <table><tbody><tr><td style="width:130px;color:#555">Orador</td><td><b>${esc(r.o||'Por asignar')}</b>${r.orig&&!isHome(r.orig)?' ('+esc(r.orig)+')':''}</td></tr>
+   <tr><td style="color:#555">Presidente</td><td>${esc(row.p||'—')}</td></tr><tr><td style="color:#555">Lector</td><td>${esc(row.l||'—')}</td></tr>
+   <tr><td style="color:#555">Hospitalidad</td><td>${row.h?'Grupo '+esc(row.h):'—'}</td></tr>${row.out.length?`<tr><td style="color:#555">Fuera</td><td>${esc(row.out.join(', '))}</td></tr>`:''}</tbody></table>`}).join('')}
+function genText(){const [y,m]=$('gm').value.split('-').map(Number);
+  return `*DISCURSOS PÚBLICOS · ${MES[m].toUpperCase()} ${y}*\n${M.cfg['Congregación']||''}\n\n`+GEN.rows.map(row=>{const r=row.r;
+    if(row.ev)return `*${r.d.getDate()} de ${MES[m].toLowerCase()}* — ${r.tema||'Evento'}`;
+    return `*${r.d.getDate()} de ${MES[m].toLowerCase()}*${r.n?' · Discurso núm. '+r.n:''}\n«${r.tema||'Por asignar'}»\n• Orador: ${r.o||'Por asignar'}${r.orig&&!isHome(r.orig)?' ('+r.orig+')':''}\n• Presidente: ${row.p||'—'}\n• Lector: ${row.l||'—'}\n• Hospitalidad: ${row.h?'Grupo '+row.h:'—'}${row.out.length?'\n• Fuera: '+row.out.join(', '):''}`}).join('\n\n')}
+async function genImage(){
+  const [y,m]=$('gm').value.split('-').map(Number);const C=M.cfg;try{await document.fonts.ready}catch(_){}const LG=await logoImg();
+  const W=1080,PAD=60,F="Archivo, system-ui, sans-serif";const cv=document.createElement('canvas');const ctx=cv.getContext('2d');const cuts=[240];
+  const lay=draw=>{let yy=0;
+    if(draw){ctx.fillStyle='#0b4f6c';ctx.fillRect(0,0,W,240);ctx.fillStyle='#bfe0ec';ctx.font='600 30px '+F;ctx.fillText(C['Congregación']||'',PAD,78);ctx.fillStyle='#fff';ctx.font='800 62px '+F;ctx.fillText('Discursos públicos',PAD,152);ctx.fillStyle='#ffd2c2';ctx.font='700 40px '+F;ctx.fillText(MES[m]+' '+y,PAD,205);if(LG)ctx.drawImage(LG,W-PAD-150,45,150,150)}
+    yy=280;
+    for(const row of GEN.rows){const r=row.r;ctx.font='700 32px '+F;const tl=wrapText(ctx,'«'+(r.tema||(row.ev?'Evento':'Por asignar'))+'»',W-2*PAD-40);
+      const lines=row.ev?[]:[['Orador',(r.o||'Por asignar')+(r.orig&&!isHome(r.orig)?' ('+r.orig+')':'')],['Presidente',row.p||'—'],['Lector',row.l||'—'],['Hospitalidad',row.h?'Grupo '+row.h:'—']].concat(row.out.length?[['Fuera',row.out.join(', ')]]:[]);
+      const h=76+tl.length*42+lines.length*44+20;
+      if(draw){ctx.fillStyle=row.ev?'#eef1f3':'#f4f8fa';ctx.beginPath();if(ctx.roundRect)ctx.roundRect(PAD-20,yy,W-2*PAD+40,h,20);else ctx.rect(PAD-20,yy,W-2*PAD+40,h);ctx.fill();
+        ctx.fillStyle='#c8401f';ctx.font='800 34px '+F;ctx.fillText(r.d.getDate()+' de '+MES[m].toLowerCase()+(r.n?'  ·  Discurso núm. '+r.n:''),PAD,yy+50);
+        ctx.fillStyle='#10232c';ctx.font='700 32px '+F;tl.forEach((t,i)=>ctx.fillText(t,PAD,yy+96+i*42));
+        lines.forEach(([a,b],i)=>{const by=yy+96+tl.length*42+i*44;ctx.fillStyle='#5b6d75';ctx.font='600 28px '+F;ctx.fillText(a,PAD,by);ctx.fillStyle='#10232c';ctx.font='400 28px '+F;ctx.fillText(b,PAD+220,by)})}
+      yy+=h+20;if(draw)cuts.push(yy-10)}
+    if(draw){ctx.fillStyle='#5b6d75';ctx.font='400 26px '+F;ctx.fillText([C['Dirección'],C['Reuniones']&&'Reuniones: '+C['Reuniones']].filter(Boolean).join(' · '),PAD,yy+30)}
+    return yy+80};
+  cv.width=W;cv.height=10;const H=lay(false);cv.height=H;ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);lay(true);return{cv,cuts,name:'Programa discursos '+MES[m]+' '+y+'.png'}}
+/*GENX*/
+/* quién participa */
+function rolesRender(){const names=[...new Set([...GEN.pres,...GEN.lect,...M.SP.filter(s=>s.disp).map(s=>s.o)])].sort((a,b)=>a.localeCompare(b,'es'));
+  $('groleb').innerHTML=names.map(n=>{const p=GEN.pres.some(x=>norm(x)===norm(n)),l=GEN.lect.some(x=>norm(x)===norm(n));
+    return `<tr><td>${esc(n)}${unavailable(n)?' <span class="note">· no disponible</span>':''}</td><td class="num"><input type="checkbox" data-r="pres" data-n="${esc(n)}" aria-label="${esc(n)} presidente"${p?' checked':''}></td><td class="num"><input type="checkbox" data-r="lect" data-n="${esc(n)}" aria-label="${esc(n)} lector"${l?' checked':''}></td></tr>`}).join('');
+  const sel=$('gan'),v=sel.value;sel.innerHTML=names.map(n=>`<option>${esc(n)}</option>`).join('');if(v)sel.value=v;
+  $('grsave').hidden=!GAS;$('gaadd').disabled=!GAS;
+  $('galist').innerHTML=(GEN.aus||[]).slice().sort((a,b)=>a.desde<b.desde?-1:1).map((a,i)=>`<li><span><b>${esc(a.n)}</b> · ${esc(fd(pd(a.desde)))}${a.hasta&&a.hasta!==a.desde?' al '+esc(fd(pd(a.hasta))):''}${a.nota?' <span class="note">· '+esc(a.nota)+'</span>':''}</span>${GAS?`<button type="button" class="sm" data-adel="${GEN.aus.indexOf(a)}">Quitar</button>`:''}</li>`).join('')||'<li class="note">No hay ausencias anotadas.</li>'}
+$('groleb').addEventListener('change',e=>{const c=e.target.closest('[data-r]');if(!c)return;const arr=GEN[c.dataset.r],n=c.dataset.n;
+  const i=arr.findIndex(x=>norm(x)===norm(n));if(c.checked&&i<0)arr.push(n);if(!c.checked&&i>=0)arr.splice(i,1);$('grmsg').textContent='Sin guardar';genRender()});
+$('gadd').addEventListener('click',()=>{const n=$('gnew').value.trim().replace(/\s+/g,' ');if(!n)return;if(!GEN.lect.some(x=>norm(x)===norm(n)))GEN.lect.push(n);$('gnew').value='';$('grmsg').textContent='Sin guardar';rolesRender();genRender()});
+function saveAjuste(clave,obj,msgEl,okMsg){if(!GAS)return;msgEl.textContent='Guardando…';
+  google.script.run.withSuccessHandler(()=>{msgEl.textContent='';toast(okMsg)}).withFailureHandler(e=>{msgEl.textContent='Error: '+(e&&e.message||e)}).guardarAjuste(clave,JSON.stringify(obj))}
+$('grsave').addEventListener('click',()=>{M.raw.Roles={pres:GEN.pres,lect:GEN.lect};saveAjuste('roles',M.raw.Roles,$('grmsg'),'Lista guardada ✓')});
+$('gaadd').addEventListener('click',()=>{const n=$('gan').value,d1=$('gad').value,d2=$('gah').value||d1;if(!n||!d1){$('gamsg').textContent='Elija hermano y fecha.';return}
+  if(d2<d1){$('gamsg').textContent='La fecha "hasta" es antes de "desde".';return}
+  GEN.aus.push({n,desde:d1,hasta:d2,nota:$('gant').value.trim()});M.raw.Ausencias=GEN.aus;$('gad').value=$('gah').value=$('gant').value='';
+  saveAjuste('ausencias',GEN.aus,$('gamsg'),'Ausencia guardada ✓');rolesRender();genRender()});
+$('galist').addEventListener('click',e=>{const b=e.target.closest('[data-adel]');if(!b)return;GEN.aus.splice(+b.dataset.adel,1);M.raw.Ausencias=GEN.aus;saveAjuste('ausencias',GEN.aus,$('gamsg'),'Ausencia quitada ✓');rolesRender();genRender()});
+/* avisar a los asignados */
+function waLinkTo(tel,text){return 'https:'+'/'+'/wa.me/'+(waNum(tel)||'')+'?text='+encodeURIComponent(text)}
+function avisRender(){const [y,m]=$('gm').value.split('-').map(Number);const C=M.cfg;const cong=C['Congregación']||'la congregación';
+  const done=JSON.parse((()=>{try{return localStorage.getItem('pd-avis')||'{}'}catch(_){return '{}'}})());
+  const it=(key,role,name,tel,msg)=>`<div class="avrow"><div class="who"><b>${esc(name||'—')}</b><small>${esc(role)}${tel?' · '+esc(tel):' · sin teléfono en la lista'}</small></div>
+    ${name?`<a class="btn sm wa" href="${esc(waLinkTo(tel,msg))}" target="_blank" rel="noopener">${ic('chat')}WhatsApp</a>`:''}<label><input type="checkbox" data-av="${esc(key)}"${done[key]?' checked':''}> Avisado</label></div>`;
+  $('avlist').innerHTML=GEN.rows.filter(r=>!r.ev).map(row=>{const r=row.r,f=cap(fl(r.d)),hr=hora(r)||'';
+    const g=row.h?M.G[row.h-1]:null;const sup=g?g.sup:'';const st=spk(sup);
+    const base=` el ${fl(r.d)}${hr?' a las '+hr:''} en la reunión pública (${cong}). Discurso${r.n?' núm. '+r.n:''}: «${r.tema||'por confirmar'}», orador ${r.o||'por confirmar'}${r.orig&&!isHome(r.orig)?' de '+r.orig:''}.`;
+    return `<div class="avday"><h4>${esc(f)}</h4>
+      ${it(row.f+'|p','Presidente',row.p,(spk(row.p)||{}).tel,`Saludos, hermano ${row.p}. Le recordamos que tiene asignado presidir`+base+` ¡Gracias!`)}
+      ${it(row.f+'|l','Lector',row.l,(spk(row.l)||{}).tel,`Saludos, hermano ${row.l}. Le recordamos que tiene asignada la lectura de La Atalaya`+base+` ¡Gracias!`)}
+      ${row.h?it(row.f+'|h','Hospitalidad · Grupo '+row.h+(g?' ('+g.g+')':'')+' · superintendente',sup,(st||{}).tel,`Saludos, hermano ${sup}. A su grupo (Grupo ${row.h}) le toca la hospitalidad`+base+` ${C['Aviso hospitalidad (texto)']||''} ¡Gracias!`):''}</div>`}).join('')||'<p>No hay asignaciones este mes.</p>'}
+$('gavis').addEventListener('click',()=>{avisRender();openD('avis')});
+$('avclose').addEventListener('click',()=>closeD('avis'));
+$('avlist').addEventListener('change',e=>{const c=e.target.closest('[data-av]');if(!c)return;let d={};try{d=JSON.parse(localStorage.getItem('pd-avis')||'{}')}catch(_){}
+  if(c.checked)d[c.dataset.av]=1;else delete d[c.dataset.av];try{localStorage.setItem('pd-avis',JSON.stringify(d))}catch(_){}});
+
+$('gm').addEventListener('change',()=>{if(GEN.dirty&&!window.__noAsk){}genBuild(false)});
+$('gsug').addEventListener('click',()=>{genBuild(true);toast('Asignaciones sugeridas ✓ · revise y guarde')});
+$('glist').addEventListener('change',e=>{const s=e.target.closest('[data-g]');if(!s)return;const row=GEN.rows[+s.dataset.g];row[s.dataset.k]=s.dataset.k==='h'?(parseInt(s.value,10)||''):s.value;row.saved=false;GEN.dirty=true;genRender()});
+$('gsave').addEventListener('click',()=>{if(!GAS)return;const data=GEN.rows.filter(r=>!r.ev).map(r=>({'Fecha':r.f,'Presidente':r.p,'Lector':r.l,'Hospitalidad':r.h||''}));
+  const b=$('gsave');b.disabled=true;toast('Guardando…');
+  google.script.run.withSuccessHandler(()=>{toast('Programa guardado ✓');b.disabled=false;GEN.dirty=false;boot()}).withFailureHandler(e=>{toast('Error: '+(e&&e.message||e));b.disabled=false}).guardarAsignaciones(JSON.stringify(data))});
+
+
+$('reload').addEventListener('click',()=>{boot();toast('Actualizando…')});
+/* instalar */
+const STEPS={
+ android:[`Abra este enlace en <b>Chrome</b> (el navegador de colores).`,`Toque los tres puntos <span class="kbd">${ic('dots')}</span> arriba a la derecha.`,`Toque <b>Agregar a la pantalla principal</b> (o <b>Instalar app</b>).`,`Toque <b>Agregar</b>. Listo: busque el ícono en su pantalla de inicio.`],
+ ios:[`Abra este enlace en <b>Safari</b> (la brújula azul).`,`Toque el botón Compartir <span class="kbd">${ic('share')}</span> abajo en el centro.`,`Baje y toque <b>Agregar a pantalla de inicio</b> <span class="kbd">${ic('plus')}</span>.`,`Toque <b>Agregar</b> arriba a la derecha. Listo.`],
+ pc:[`Abra este enlace en <b>Chrome</b>.`,`Toque los tres puntos <span class="kbd">${ic('dots')}</span> arriba a la derecha.`,`Elija <b>Transmitir, guardar y compartir</b> → <b>Crear acceso directo…</b>`,`Marque <b>Abrir como ventana</b> y toque <b>Crear</b>.`]};
+function detectOS(){const u=navigator.userAgent||'';if(/iPhone|iPad|iPod/i.test(u)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))return 'ios';if(/Android/i.test(u))return 'android';return 'pc'}
+function showOS(os){$('isteps').innerHTML=STEPS[os].map(s=>`<li><div>${s}</div></li>`).join('');[...$('itabs').querySelectorAll('button')].forEach(b=>b.setAttribute('aria-pressed',b.dataset.os===os))}
+let APPURL='';
+function openInst(){showOS(detectOS());$('iurl').textContent=APPURL||'(se muestra en la versión de Google)';$('imsg').textContent='';closeD('more');openD('inst')}
+$('binst').addEventListener('click',openInst);$('binst2').addEventListener('click',openInst);
+$('itabs').addEventListener('click',e=>{const b=e.target.closest('[data-os]');if(b)showOS(b.dataset.os)});
+$('iclose').addEventListener('click',()=>closeD('inst'));
+$('icopy').addEventListener('click',()=>copy(APPURL,$('imsg')));
+if(GAS){try{google.script.run.withSuccessHandler(u=>{APPURL=u||''}).getUrl()}catch(_){}}
+try{if(window.matchMedia&&matchMedia('(display-mode: standalone)').matches){$('binst').hidden=true}}catch(_){}
+/* actualización automática cada 10 minutos */
+if(GAS)setInterval(()=>{if(document.visibilityState==='visible'&&!document.querySelector('dialog[open]'))boot()},600000);
+function save(r,campo,valor,btn){if(!GAS||!r)return;const iso=r.d.getFullYear()+'-'+String(r.d.getMonth()+1).padStart(2,'0')+'-'+String(r.d.getDate()).padStart(2,'0');
+  if(btn){btn.disabled=true;btn.textContent='Guardando…'}toast('Guardando…');
+  const lab={confirmado:'Marcado como confirmado',recordatorio:'Recordatorio anotado',anfitrion:'Anfitrión asignado'}[campo]||'Guardado';
+  google.script.run.withSuccessHandler(ok=>{toast(ok?lab+' ✓':'No se pudo guardar');$('dmsg').textContent=ok?'Guardado.':'';if(ok)boot();else if(btn)btn.disabled=false})
+    .withFailureHandler(e=>{toast('Error: '+(e&&e.message||e));if(btn)btn.disabled=false}).marcar(iso,r.o,campo,valor||'')}
+function mark(campo,valor){save(DR,campo,valor)}
+$('mrec').addEventListener('click',()=>mark('recordatorio'));$('manf').addEventListener('change',e=>mark('anfitrion',e.target.value));$('mconf').addEventListener('click',()=>mark('confirmado'));
+route();boot();
+}catch(e){window.__err((e&&e.message||e)+(e&&e.stack?' | '+String(e.stack).split('\n').slice(0,3).join(' / '):''))}
+</script>
+</body>
+</html>
